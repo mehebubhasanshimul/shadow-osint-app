@@ -27,7 +27,7 @@ class MainActivity : Activity() {
 
     inner class Bridge {
         @JavascriptInterface fun isNative(): Boolean = true
-        @JavascriptInterface fun version(): String = "2.2.0"
+        @JavascriptInterface fun version(): String = "2.4.2"
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -71,16 +71,30 @@ class MainActivity : Activity() {
         web.settings.javaScriptEnabled = true
         web.settings.domStorageEnabled = true
         web.settings.allowFileAccess = true
+        web.settings.setSupportMultipleWindows(true)
+        web.settings.javaScriptCanOpenWindowsAutomatically = true
         web.addJavascriptInterface(Bridge(), "AndroidApp")
-        web.webChromeClient = WebChromeClient()
+        web.webChromeClient = object : WebChromeClient() {
+            // target="_blank" links: capture the new-window URL and open it
+            // in the browser / target app instead of silently doing nothing.
+            override fun onCreateWindow(view: WebView, isDialog: Boolean, isUserGesture: Boolean, resultMsg: android.os.Message): Boolean {
+                val transport = resultMsg.obj as? WebView.WebViewTransport ?: return false
+                val popup = WebView(this@MainActivity)
+                popup.webViewClient = object : WebViewClient() {
+                    override fun shouldOverrideUrlLoading(v: WebView, req: WebResourceRequest): Boolean {
+                        openExternal(req.url); return true
+                    }
+                }
+                transport.webView = popup
+                resultMsg.sendToTarget()
+                return true
+            }
+        }
         web.webViewClient = object : WebViewClient() {
             override fun shouldOverrideUrlLoading(view: WebView, req: WebResourceRequest): Boolean {
                 val u = req.url.toString()
-                if (u.startsWith("file://")) return false
-                // wa.me / t.me / profile links open in their own app/browser only (manual check)
-                try { startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, req.url)) } catch (e: Exception) {
-                    Toast.makeText(this@MainActivity, "No app found to open this link", Toast.LENGTH_SHORT).show()
-                }
+                if (u.startsWith("file://") || u.startsWith("about:")) return false
+                openExternal(req.url)
                 return true
             }
         }
@@ -139,6 +153,12 @@ class MainActivity : Activity() {
         Handler(Looper.getMainLooper()).postDelayed({
             splash.animate().alpha(0f).setDuration(450).withEndAction { splash.visibility = View.GONE }.start()
         }, 1100)
+    }
+
+    private fun openExternal(uri: android.net.Uri) {
+        try { startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, uri)) } catch (e: Exception) {
+            Toast.makeText(this, "No app found to open this link", Toast.LENGTH_SHORT).show()
+        }
     }
 
     private fun selectNav(index: Int) {

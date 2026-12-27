@@ -99,7 +99,7 @@ body.native-app .bottomnav{display:none}
 body.native-app .wrap{padding-bottom:34px}
 body.native-app #fab{bottom:26px}
 
-/* v2.4.1 BIG RESULT BOXES */
+/* v2.4.2 BIG RESULT BOXES */
 .grid{grid-template-columns:repeat(auto-fill,minmax(430px,1fr));gap:20px}
 .card{border-radius:24px;padding:24px;min-height:230px;border:1px solid #00d9ff33;box-shadow:0 12px 32px #0009,0 0 22px #00ff8810}
 .card h3{font-size:21px;letter-spacing:.3px}
@@ -138,7 +138,7 @@ pre{font-size:12.5px;max-height:340px;padding:14px;border-radius:14px}
 @media(max-width:560px){.grid{grid-template-columns:1fr}.card{padding:20px}.heroAvatar{width:84px;height:84px;font-size:42px}#hero{padding:20px}}
 
 
-/* v2.4.1 professional loading + beautiful results + update popup */
+/* v2.4.2 professional loading + beautiful results + update popup */
 #scanFx{position:relative;overflow:hidden;padding:20px;border-radius:22px;background:linear-gradient(135deg,rgba(0,255,136,.09),rgba(1,4,9,.88) 45%,rgba(0,217,255,.10));box-shadow:0 14px 36px #0009,inset 0 0 0 1px #00ff8822}
 #scanFx:after{content:'';position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,#00d9ff18 50%,transparent 65%);transform:translateX(-120%);animation:scanShine 2.2s infinite;pointer-events:none}
 @keyframes scanShine{to{transform:translateX(120%)}}
@@ -166,12 +166,14 @@ pre{font-size:12.5px;max-height:340px;padding:14px;border-radius:14px}
 .updateBtns button{flex:0 1 150px}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 @media(max-width:560px){.grid,.toolgrid{grid-template-columns:1fr}.searchrow button{width:100%}}
+.linkList{margin:12px 0;display:flex;flex-direction:column;gap:8px}.linkRow{display:flex;gap:8px;align-items:stretch}.linkRow a{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:#010409;border:1px solid #00d9ff55;border-radius:12px;padding:11px 13px;color:var(--accent2);font-weight:700;text-decoration:none}.linkRow button{flex:0 0 auto;padding:11px 14px}
+#toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%) translateY(20px);z-index:300;max-width:92vw;background:#161b22;border:1px solid var(--accent);color:#fff;padding:14px 20px;border-radius:16px;font-weight:700;box-shadow:0 18px 50px #000c;opacity:0;pointer-events:none;transition:.3s;text-align:center}#toast.on{opacity:1;transform:translateX(-50%)}
 </style></head><body>
 <canvas id="matrix"></canvas>
 <div id="pull">↓ Release to refresh</div>
 <header class="appbar"><div class="eye"></div>
 <div><h1>SHADOW <span>OSINT</span><small>Render backend + direct fallback · No login · No API key</small></h1></div>
-<span class="ver">v2.4.1</span></header>
+<span class="ver">v2.4.2</span></header>
 
 <div class="wrap">
 <!-- SCAN -->
@@ -233,14 +235,14 @@ pre{font-size:12.5px;max-height:340px;padding:14px;border-radius:14px}
 <span class="switch"><input type="checkbox" id="hapticSw" checked><i></i></span></div>
 <div class="setrow"><label>Backend URL<small>Default: https://shadow-osint-app-backend.onrender.com · editable · empty = direct scan · auto fallback if unreachable/cold start</small></label>
 <input id="backendUrl" placeholder="https://shadow-osint-app-backend.onrender.com" style="flex:0 1 260px;background:#0d1117;color:#e6edf3;border:1px solid #30363d;border-radius:10px;padding:10px"></div>
-<div class="setrow"><label>App update<small id="updateStatus">Current version v2.4.1 · GitHub Releases check</small></label>
+<div class="setrow"><label>App update<small id="updateStatus">Current version v2.4.2 · GitHub Releases check</small></label>
 <button class="ghost" id="checkUpdateBtn">↻ Check update</button></div>
 <div class="setrow"><label>Matrix background<small>Animated rain effect</small></label>
 <span class="switch"><input type="checkbox" id="matrixSw" checked><i></i></span></div>
 </div>
 <div class="panel"><h2>🧩 API Sources</h2><div id="apiToggles"></div></div>
 <div class="panel"><h2>ℹ About</h2>
-<div class="toolout"><b>SHADOW OSINT APP v2.4.1</b><br>Render backend default + direct fallback · No login · No API key<br>Public-data OSINT: phone, email, username, IP, domain, URL, hash.<br>
+<div class="toolout"><b>SHADOW OSINT APP v2.4.2</b><br>Render backend default + direct fallback · No login · No API key<br>Public-data OSINT: phone, email, username, IP, domain, URL, hash.<br>
 Developer: <b>MEHEBUB HASAN SHIMUL</b> · CYBER TEAM HELP<br><br>Phone intelligence sources: google/libphonenumber concepts & metadata structure (Apache-2.0, github.com/google/libphonenumber), embedded BD operator/MCC-MNC prefix table, embedded dial-code/timezone table. Carrier = original prefix assignment; MNP porting can change current operator. No MTProto/Truecaller login, no api_id/api_hash/session, no contact import/resolve or profile-photo download, no personal name/address data. WhatsApp/Telegram: No Public API — manual verification on your own device only.</div>
 <div class="toolbar" style="margin-top:14px"><button class="ghost" id="clearData">🗑 Clear All App Data</button></div>
 </div>
@@ -249,6 +251,7 @@ Developer: <b>MEHEBUB HASAN SHIMUL</b> · CYBER TEAM HELP<br><br>Phone intellige
 <footer>SHADOW OSINT APP · CYBER TEAM HELP<br>Developer: <b>MEHEBUB HASAN SHIMUL</b></footer>
 </div>
 
+<div id="toast" role="status"></div>
 <div id="updateModal" role="dialog" aria-modal="true" aria-labelledby="updateTitle">
 <div class="updateBox"><div class="uicon">⬆</div>
 <h2 id="updateTitle">Update available</h2>
@@ -593,6 +596,13 @@ function updateHero(done){
    <button class="ghost" onclick="window.scrollTo({top:document.querySelector('#grid').offsetTop-80,behavior:'smooth'})">↓ All Result Cards</button></div>`;
 }
 
+let toastTm;function toast(msg){const t=$('#toast');if(!t)return;t.textContent=msg;t.classList.add('on');clearTimeout(toastTm);toastTm=setTimeout(()=>t.classList.remove('on'),4200)}
+function collectLinks(data,extra){const out=[],seen=new Set();const add=(u,label)=>{if(typeof u==='string'&&/^https?:\/\//i.test(u)&&!seen.has(u)){seen.add(u);out.push({url:u,label:label||u})}};
+ add(extra);const walk=(o,d)=>{if(!o||d>4||out.length>=30)return;if(Array.isArray(o)){o.forEach(x=>walk(x,d+1));return}if(typeof o==='object'){
+  if(o.profile_url||o.url){add(o.profile_url||o.url,(o.site?o.site+' · ':'')+(o.profile_id||o.username||'')+' — '+(o.profile_url||o.url))}
+  for(const[k,v]of Object.entries(o)){if(typeof v==='string'&&/(^|_)(html_url|profile_url|profileUrl|web_url|url|link|blog|homepage|website)$/i.test(k))add(v);else walk(v,d+1)}}};
+ walk(data,0);return out.slice(0,30)}
+function linksHTML(links){if(!links.length)return'';return '<div class="linkList">'+links.map(l=>`<div class="linkRow"><a href="${esc(l.url)}" target="_blank" rel="noopener">↗ ${esc(l.label)}</a><button class="ghost copylink" data-url="${esc(l.url)}">Copy link</button></div>`).join('')+'</div>'}
 function badgeClass(s){return s.replace(/[^A-Z]/g,'')}
 function renderCard(check){
  const el=document.createElement('article');el.className='card';el.dataset.id=check.id;el.style.animationDelay=Math.min(grid.children.length*45,450)+'ms';
@@ -610,20 +620,22 @@ async function runCheck(check,el){
  el.innerHTML=`<h3>${check.title}</h3><div class="desc">${check.desc}</div>
  <span class="badge ${badgeClass(r.status)}">${esc(r.status)}${r.http?' · HTTP '+r.http:''}</span>
  <div class="summary">${r.summary||esc(r.status==='SUCCESS'?'Data received — see JSON.':r.status==='NOT FOUND'?'Not found in this source.':'Source blocked or timed out (CORS/TIMEOUT). Other checks continue.')}</div>
+ ${linksHTML(collectLinks(r.data,r.url))}
  <details><summary>Raw JSON</summary><pre>${esc(JSON.stringify(r.data,null,2))}</pre></details>
  <div class="cardbtns"><button class="ghost copy">Copy JSON</button><button class="ghost retry">↻ Retry</button></div>`;
  el.querySelector('.copy').onclick=async()=>{await navigator.clipboard.writeText(JSON.stringify(result,null,2));el.querySelector('.copy').textContent='✓ Copied';haptic()};
+ el.querySelectorAll('.copylink').forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.dataset.url)}catch(e){}b.textContent='✓ Copied';toast('Link copied');haptic()});
  el.querySelector('.retry').onclick=()=>{haptic();runCheck(check,el)};
  scanDone++;updateHero(scanDone>=scanTotal);setProgress('✓ '+check.title+' → '+r.status+'  ('+scanDone+'/'+scanTotal+')');log('✓ '+check.title+' → '+r.status);return result}
 
 async function scan(){
- const v=$('#q').value.trim();if(!v){alert('Enter phone, email, username, IP, domain, URL or hash');return}
+ const v=$('#q').value.trim();if(!v){toast('Enter phone, email, username, IP, domain, URL or hash');return}
  haptic(30);
  const type=$('#type').value==='auto'?detect(v):$('#type').value;
  $('#detected').innerHTML=`Detected type: <b>${esc(type.toUpperCase())}</b> · Query: ${esc(type==='password'?'••••••••':v)}`;
  grid.innerHTML='';term.textContent='';$('#scanbar').style.display='block';
  heroType=type;heroQuery=type==='password'?'••••••••':v;
- report={app:'SHADOW OSINT APP',version:'2.4.1',developer:'MEHEBUB HASAN SHIMUL',query:type==='password'?'(hidden)':v,type,time:new Date().toISOString(),results:[]};
+ report={app:'SHADOW OSINT APP',version:'2.4.2',developer:'MEHEBUB HASAN SHIMUL',query:type==='password'?'(hidden)':v,type,time:new Date().toISOString(),results:[]};
  currentChecks=checksFor(type,v);
  const directChecks=currentChecks;
  if(settings.backend&&type!=='password'){
@@ -637,7 +649,7 @@ async function scan(){
    clearTimeout(tm);clearInterval(tick);
    if(r.ok){const d=await r.json();
     if(d.cards&&d.cards.length){currentChecks=d.cards.map((c,i)=>({id:'backend'+i,title:c.source,desc:'Backend · '+(c.ms?c.ms+'ms':''),
-     run:async()=>({status:c.status,http:c.http||0,data:c.data,
+     run:async()=>({status:c.status,http:c.http||0,data:c.data,url:c.url,
       summary:c.source==='Sherlock-style username check'&&c.data?('Found on '+c.data.found_count+' / '+c.data.checked+' sites:\n'+c.data.found.map(f=>'✓ '+esc(f.site)+' · ID: '+esc(f.profile_id||f.username)+' · <a href="'+esc(f.profile_url||f.url)+'" target="_blank" rel="noopener">'+esc(f.profile_url||f.url)+'</a>').join('\n')):undefined})}));
      if(type==='email'){currentChecks=currentChecks.filter(c=>!/gravatar|xposedornot breach/i.test(c.title));
       currentChecks=currentChecks.concat(directChecks.filter(c=>['gravatar','xposed','githubemail'].includes(c.id)))}
@@ -667,15 +679,15 @@ $('#q').addEventListener('keydown',e=>{if(e.key==='Enter')scan()});
 $('#q').addEventListener('input',e=>{const v=e.target.value.trim();
  $('#detected').textContent=v?('Auto-detect: '+detect(v).toUpperCase()):''});
 document.querySelectorAll('[data-ex]').forEach(c=>c.onclick=()=>{$('#q').value=c.dataset.ex;scan()});
-$('#exportBtn').onclick=()=>{if(!report)return alert('Run a scan first');haptic();
+$('#exportBtn').onclick=()=>{if(!report)return toast('Run a scan first');haptic();
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:'application/json'}));
  a.download='shadow-osint-report.json';a.click()};
-$('#shareBtn').onclick=async()=>{if(!report)return alert('Run a scan first');
+$('#shareBtn').onclick=async()=>{if(!report)return toast('Run a scan first');
  const text=`SHADOW OSINT REPORT\n${report.type}: ${report.query}\n`+report.results.map(r=>`${r.title}: ${r.status}`).join('\n')+'\nDeveloper: MEHEBUB HASAN SHIMUL';
  if(navigator.share)await navigator.share({title:'SHADOW OSINT Report',text});
- else{await navigator.clipboard.writeText(text);alert('Report copied')}};
+ else{await navigator.clipboard.writeText(text);toast('Report copied')}};
 $('#clearHist').onclick=()=>{localStorage.removeItem('shadow_osint_history');renderHistory();haptic()};
-$('#clearData').onclick=()=>{if(confirm('Clear history and settings?')){localStorage.clear();location.reload()}};
+let clearArm=false;$('#clearData').onclick=()=>{if(!clearArm){clearArm=true;toast('আবার চাপলে history/settings মুছে যাবে');setTimeout(()=>clearArm=false,4000);return}localStorage.clear();location.reload()};
 $('#apiToggles').innerHTML=Object.entries(API_GROUPS).map(([k,label])=>
  `<div class="setrow"><label>${label}<small>${settings.disabled.includes(k)?'Disabled':'Enabled'}</small></label>
  <span class="switch"><input type="checkbox" data-api="${k}" ${settings.disabled.includes(k)?'':'checked'}><i></i></span></div>`).join('');
@@ -684,33 +696,40 @@ document.querySelectorAll('[data-api]').forEach(sw=>sw.onchange=()=>{
  settings.disabled=sw.checked?settings.disabled.filter(x=>x!==k):[...new Set([...settings.disabled,k])];
  saveSettings();haptic();sw.closest('.setrow').querySelector('small').textContent=sw.checked?'Enabled':'Disabled'});
 /* in-app update check (GitHub Releases) */
-const APP_VERSION='2.4.1';
+const APP_VERSION='2.4.2';
 function verParts(v){return String(v||'').replace(/^v/i,'').split('.').map(x=>parseInt(x,10)||0)}
 function isNewer(a,b){const x=verParts(a),y=verParts(b);for(let i=0;i<3;i++){if((x[i]||0)!==(y[i]||0))return (x[i]||0)>(y[i]||0)}return false}
+async function fetchLatestRelease(){
+ const urls=[];if(settings.backend)urls.push(settings.backend.replace(/\/$/,'')+'/update-check');
+ urls.push('https://shadow-osint-app-backend.onrender.com/update-check');
+ for(const u of [...new Set(urls)]){try{const ctl=new AbortController();const tm=setTimeout(()=>ctl.abort(),45000);
+  const r=await fetch(u,{signal:ctl.signal});clearTimeout(tm);if(!r.ok)continue;const d=await r.json();
+  if(d&&(d.version||d.tag_name))return{latest:String(d.version||d.tag_name).replace(/^v/i,''),name:d.name,body:d.body,download:d.apk_url||d.html_url};}catch(e){}}
+ const r=await fetch('https://api.github.com/repos/mehebubhasanshimul/shadow-osint-app/releases/latest',{headers:{Accept:'application/vnd.github+json'}});
+ if(!r.ok)throw new Error('HTTP '+r.status);const d=await r.json();
+ const asset=(d.assets||[]).find(a=>/\.apk$/i.test(a.name));
+ return{latest:(d.tag_name||'').replace(/^v/i,''),name:d.name,body:d.body,download:asset?asset.browser_download_url:d.html_url}}
 async function checkUpdate(manual){
- const st=$('#updateStatus');
+ const st=$('#updateStatus'),btn=$('#checkUpdateBtn');
  try{
-  if(st)st.textContent='Checking GitHub Releases…';
-  const r=await fetch('https://api.github.com/repos/mehebubhasanshimul/shadow-osint-app/releases/latest',{headers:{Accept:'application/vnd.github+json'}});
-  if(!r.ok)throw new Error('HTTP '+r.status);
-  const d=await r.json(),latest=(d.tag_name||'').replace(/^v/i,'');
+  if(st)st.textContent='Checking for update… (backend first)';if(btn)btn.disabled=true;
+  const d=await fetchLatestRelease(),latest=d.latest;
   if(isNewer(latest,APP_VERSION)){
    if(!manual&&localStorage.getItem('shadow_osint_update_dismissed')===latest){if(st)st.textContent='Update v'+latest+' available (postponed)';return}
-   const asset=(d.assets||[]).find(a=>/\.apk$/i.test(a.name));
    $('#updateVersion').textContent='SHADOW OSINT v'+latest+' · you have v'+APP_VERSION;
    $('#updateChangelog').textContent=(d.name?d.name+'\n\n':'')+(d.body||'New version available on GitHub Releases.');
-   $('#updateDownload').href=asset?asset.browser_download_url:d.html_url;
+   $('#updateDownload').href=d.download||'#';
    $('#updateModal').dataset.version=latest;
    $('#updateModal').classList.add('on');haptic(35);
-   if(st)st.textContent='Update v'+latest+' available';
+   if(st)st.textContent='Update v'+latest+' available — tap Download / Install APK';
   }else{
-   if(st)st.textContent='You are up to date · v'+APP_VERSION;
-   if(manual)alert('✓ You are up to date (v'+APP_VERSION+')');
+   if(st)st.textContent='✓ You are up to date · v'+APP_VERSION;
+   if(manual)toast('✓ You are up to date (v'+APP_VERSION+')');
   }
  }catch(e){
-  if(st)st.textContent='Update check failed (offline/GitHub limit) · v'+APP_VERSION;
-  if(manual)alert('Update check failed. Internet/GitHub limit হতে পারে। পরে আবার চেষ্টা করুন।');
- }
+  if(st)st.textContent='Update check failed — internet check করে আবার চেষ্টা করুন · v'+APP_VERSION;
+  if(manual)toast('Update check failed. Internet check করে আবার চেষ্টা করুন।');
+ }finally{if(btn)btn.disabled=false}
 }
 $('#checkUpdateBtn').onclick=()=>checkUpdate(true);
 $('#updateLater').onclick=()=>{const v=$('#updateModal').dataset.version;if(v)localStorage.setItem('shadow_osint_update_dismissed',v);$('#updateModal').classList.remove('on');haptic()};
