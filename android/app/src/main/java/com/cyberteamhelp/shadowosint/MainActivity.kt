@@ -27,7 +27,7 @@ class MainActivity : Activity() {
 
     inner class Bridge {
         @JavascriptInterface fun isNative(): Boolean = true
-        @JavascriptInterface fun version(): String = "2.1.1"
+        @JavascriptInterface fun version(): String = "2.2.0"
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {

@@ -98,6 +98,45 @@ a{color:var(--accent2)}
 body.native-app .bottomnav{display:none}
 body.native-app .wrap{padding-bottom:34px}
 body.native-app #fab{bottom:26px}
+
+/* v2.2.0 BIG RESULT BOXES */
+.grid{grid-template-columns:repeat(auto-fill,minmax(430px,1fr));gap:20px}
+.card{border-radius:24px;padding:24px;min-height:230px;border:1px solid #00d9ff33;box-shadow:0 12px 32px #0009,0 0 22px #00ff8810}
+.card h3{font-size:21px;letter-spacing:.3px}
+.desc{font-size:14px;margin-bottom:13px}
+.badge{padding:6px 13px;font-size:12.5px}
+.summary{margin:15px 0;font-size:16px;line-height:1.75}
+.summary b{color:var(--accent)}
+details summary{font-size:14px;padding:6px 0}
+pre{font-size:12.5px;max-height:340px;padding:14px;border-radius:14px}
+.cardbtns button{padding:12px 18px;font-size:14.5px;border-radius:13px}
+.manualnote{font-size:14.5px;padding:15px}
+#hero{display:none;margin:4px 0 20px;border-radius:28px;padding:28px;border:1px solid #00ff8855;background:radial-gradient(600px 260px at 15% 0%,#00ff8822,transparent),radial-gradient(500px 240px at 90% 100%,#00d9ff1e,transparent),rgba(22,27,34,.96);box-shadow:0 16px 44px #000a,0 0 34px #00ff8818;animation:pop .4s ease both}
+#hero.on{display:block}
+.heroTop{display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+.heroAvatar{width:104px;height:104px;border-radius:28px;flex:none;display:flex;align-items:center;justify-content:center;font-size:52px;background:radial-gradient(circle at 50% 42%,#00d9ff33,#010409 72%);border:2px solid var(--accent);box-shadow:0 0 28px #00ff8855;overflow:hidden}
+.heroAvatar img{width:100%;height:100%;object-fit:cover}
+.heroMain{flex:1;min-width:220px}
+.heroType{display:inline-block;color:#04140c;background:linear-gradient(135deg,var(--accent),var(--accent2));font-weight:900;font-size:12.5px;letter-spacing:1.6px;padding:6px 14px;border-radius:999px}
+.heroQuery{font-size:clamp(24px,5.4vw,38px);font-weight:900;color:#fff;margin:10px 0 4px;word-break:break-all;line-height:1.15}
+.heroSub{color:var(--muted);font-size:15px}
+.heroScore{text-align:center;flex:none;min-width:118px}
+.scoreRing{width:104px;height:104px;margin:auto;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#010409;border:3px solid var(--accent);box-shadow:0 0 24px #00ff8844}
+.scoreRing b{font-size:34px;color:var(--accent);line-height:1}
+.scoreRing small{color:var(--muted);font-size:10.5px;letter-spacing:1px}
+.heroScore .risk{margin-top:9px;font-weight:900;letter-spacing:1px;font-size:13px}
+.heroStats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px;margin-top:22px}
+.hstat{background:#01040999;border:1px solid #30363d;border-radius:18px;padding:15px;text-align:center}
+.hstat b{display:block;font-size:28px;color:#fff}
+.hstat span{color:var(--muted);font-size:12px;letter-spacing:.6px}
+.hstat.ok b{color:var(--accent)}.hstat.nf b{color:#ff7b72}.hstat.warn b{color:#e3b341}
+.heroFind{margin-top:20px;background:#01040980;border:1px solid #21262d;border-radius:18px;padding:17px 19px}
+.heroFind h4{margin:0 0 10px;color:var(--accent2);font-size:15px;letter-spacing:1px}
+.heroFind li{font-size:15.5px;line-height:1.65;margin:5px 0;color:#e6edf3}
+.heroBtns{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.heroBtns button{padding:13px 20px;font-size:15px}
+@media(max-width:560px){.grid{grid-template-columns:1fr}.card{padding:20px}.heroAvatar{width:84px;height:84px;font-size:42px}#hero{padding:20px}}
+
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 @media(max-width:560px){.grid,.toolgrid{grid-template-columns:1fr}.searchrow button{width:100%}}
 </style></head><body>
@@ -105,7 +144,7 @@ body.native-app #fab{bottom:26px}
 <div id="pull">↓ Release to refresh</div>
 <header class="appbar"><div class="eye"></div>
 <div><h1>SHADOW <span>OSINT</span><small>No backend · No login · No API key · Public data only</small></h1></div>
-<span class="ver">v2.1.1</span></header>
+<span class="ver">v2.2.0</span></header>
 
 <div class="wrap">
 <!-- SCAN -->
@@ -132,6 +171,7 @@ body.native-app #fab{bottom:26px}
 <button class="ghost" id="shareBtn">↗ Share Report</button>
 <span id="count" style="color:#8b949e"></span>
 </div>
+<section id="hero" aria-live="polite"></section>
 <main class="grid" id="grid"></main>
 </section>
 
@@ -169,7 +209,7 @@ body.native-app #fab{bottom:26px}
 </div>
 <div class="panel"><h2>🧩 API Sources</h2><div id="apiToggles"></div></div>
 <div class="panel"><h2>ℹ About</h2>
-<div class="toolout"><b>SHADOW OSINT APP v2.1.1</b><br>No backend · No login · No API key<br>Public-data OSINT: phone, email, username, IP, domain, URL, hash.<br>
+<div class="toolout"><b>SHADOW OSINT APP v2.2.0</b><br>No backend · No login · No API key<br>Public-data OSINT: phone, email, username, IP, domain, URL, hash.<br>
 Developer: <b>MEHEBUB HASAN SHIMUL</b> · CYBER TEAM HELP<br><br>Phone intelligence sources: google/libphonenumber concepts & metadata structure (Apache-2.0, github.com/google/libphonenumber), embedded BD operator/MCC-MNC prefix table, embedded dial-code/timezone table. Carrier = original prefix assignment; MNP porting can change current operator. No MTProto/Truecaller login, no api_id/api_hash/session, no contact import/resolve or profile-photo download, no personal name/address data. WhatsApp/Telegram: No Public API — manual verification on your own device only.</div>
 <div class="toolbar" style="margin-top:14px"><button class="ghost" id="clearData">🗑 Clear All App Data</button></div>
 </div>
@@ -458,6 +498,50 @@ function checksFor(type,v){
  }
  return C}
 
+
+const TYPE_ICON={phone:'📱',email:'✉️',username:'👤',ip:'🌐',domain:'🌍',url:'🔗',hash:'🧬',password:'🔐'};
+let heroQuery='',heroType='';
+function heroAvatarHTML(){
+ if(heroType==='email'&&report){const g=report.results.find(r=>r.id==='gravatar'&&r.status==='SUCCESS');
+  const url=g&&g.data&&g.data.entry&&g.data.entry[0]&&g.data.entry[0].thumbnailUrl;
+  if(url)return `<img src="${esc(url)}" alt="Gravatar">`}
+ if(heroType==='username'&&report){const g=report.results.find(r=>r.id==='github'&&r.status==='SUCCESS');
+  const url=g&&g.data&&g.data.avatar_url;
+  if(url)return `<img src="${esc(url)}" alt="Avatar">`}
+ return TYPE_ICON[heroType]||'🕵️'}
+function updateHero(done){
+ const hero=$('#hero');if(!hero||!report)return;
+ const R=report.results,total=scanTotal||R.length;
+ const okN=R.filter(r=>r.status==='SUCCESS').length;
+ const nfN=R.filter(r=>r.status==='NOT FOUND').length;
+ const warnN=R.filter(r=>['CORS/TIMEOUT','ERROR'].includes(r.status)).length;
+ const manN=R.filter(r=>r.status==='NO PUBLIC API'||r.status==='LINK CHECK').length;
+ const score=total?Math.round(okN/total*100):0;
+ const risk=!done?'SCANNING…':score>=60?'● RICH DATA':score>=30?'● PARTIAL DATA':'● LOW DATA';
+ const riskColor=!done?'#00d9ff':score>=60?'#00ff88':score>=30?'#e3b341':'#ff7b72';
+ const findings=R.filter(r=>r.status==='SUCCESS').slice(0,6)
+  .map(r=>`<li><b style="color:#00d9ff">${esc(r.title.replace(/^\S+\s/,''))}</b> — data found ✓</li>`).join('')
+  ||'<li>No confirmed findings yet — checks are still running or sources returned nothing.</li>';
+ hero.className='on';
+ hero.innerHTML=`<div class="heroTop">
+  <div class="heroAvatar">${heroAvatarHTML()}</div>
+  <div class="heroMain"><span class="heroType">${esc(heroType.toUpperCase())} OSINT</span>
+   <div class="heroQuery">${esc(heroQuery)}</div>
+   <div class="heroSub">${done?'Scan complete':'Scanning in parallel…'} · ${R.length}/${total} checks · ${new Date().toLocaleTimeString()}</div></div>
+  <div class="heroScore"><div class="scoreRing" style="border-color:${riskColor}"><b style="color:${riskColor}">${score}</b><small>DATA SCORE</small></div>
+   <div class="risk" style="color:${riskColor}">${risk}</div></div></div>
+  <div class="heroStats">
+   <div class="hstat ok"><b>${okN}</b><span>SUCCESS</span></div>
+   <div class="hstat nf"><b>${nfN}</b><span>NOT FOUND</span></div>
+   <div class="hstat warn"><b>${warnN}</b><span>CORS / TIMEOUT</span></div>
+   <div class="hstat"><b>${manN}</b><span>MANUAL / LINK</span></div>
+   <div class="hstat"><b>${total}</b><span>TOTAL CHECKS</span></div></div>
+  <div class="heroFind"><h4>★ KEY FINDINGS</h4><ul style="margin:0;padding-left:20px">${findings}</ul></div>
+  <div class="heroBtns"><button onclick="document.querySelector('#exportBtn').click()">⬇ Export JSON</button>
+   <button class="ghost" onclick="document.querySelector('#shareBtn').click()">↗ Share Report</button>
+   <button class="ghost" onclick="window.scrollTo({top:document.querySelector('#grid').offsetTop-80,behavior:'smooth'})">↓ All Result Cards</button></div>`;
+}
+
 function badgeClass(s){return s.replace(/[^A-Z]/g,'')}
 function renderCard(check){
  const el=document.createElement('article');el.className='card';el.dataset.id=check.id;
@@ -479,7 +563,7 @@ async function runCheck(check,el){
  <div class="cardbtns"><button class="ghost copy">Copy JSON</button><button class="ghost retry">↻ Retry</button></div>`;
  el.querySelector('.copy').onclick=async()=>{await navigator.clipboard.writeText(JSON.stringify(result,null,2));el.querySelector('.copy').textContent='✓ Copied';haptic()};
  el.querySelector('.retry').onclick=()=>{haptic();runCheck(check,el)};
- scanDone++;setProgress('✓ '+check.title+' → '+r.status+'  ('+scanDone+'/'+scanTotal+')');log('✓ '+check.title+' → '+r.status);return result}
+ scanDone++;updateHero(scanDone>=scanTotal);setProgress('✓ '+check.title+' → '+r.status+'  ('+scanDone+'/'+scanTotal+')');log('✓ '+check.title+' → '+r.status);return result}
 
 async function scan(){
  const v=$('#q').value.trim();if(!v){alert('Enter phone, email, username, IP, domain, URL or hash');return}
@@ -487,16 +571,17 @@ async function scan(){
  const type=$('#type').value==='auto'?detect(v):$('#type').value;
  $('#detected').innerHTML=`Detected type: <b>${esc(type.toUpperCase())}</b> · Query: ${esc(type==='password'?'••••••••':v)}`;
  grid.innerHTML='';term.textContent='';$('#scanbar').style.display='block';
- report={app:'SHADOW OSINT APP',version:'2.1.1',developer:'MEHEBUB HASAN SHIMUL',query:type==='password'?'(hidden)':v,type,time:new Date().toISOString(),results:[]};
+ heroType=type;heroQuery=type==='password'?'••••••••':v;
+ report={app:'SHADOW OSINT APP',version:'2.2.0',developer:'MEHEBUB HASAN SHIMUL',query:type==='password'?'(hidden)':v,type,time:new Date().toISOString(),results:[]};
  currentChecks=checksFor(type,v);
  if(!currentChecks.length){$('#scanbar').style.display='none';$('#count').textContent='This API group is disabled in Settings.';return}
- scanDone=0;scanTotal=currentChecks.length;setProgress('Initializing '+scanTotal+' parallel checks…');
+ scanDone=0;scanTotal=currentChecks.length;updateHero(false);setProgress('Initializing '+scanTotal+' parallel checks…');
  $('#count').textContent=currentChecks.length+' checks running in parallel…';
  log(`SHADOW OSINT scan: ${type} (${currentChecks.length} parallel checks)`);
  const cards=currentChecks.map(renderCard);
  await Promise.allSettled(currentChecks.map((c,i)=>runCheck(c,cards[i])));
  $('#scanbar').style.display='none';setProgress('Scan complete — '+scanDone+'/'+scanTotal+' checks');setTimeout(()=>$('#scanFx').classList.remove('on'),1600);haptic(45);
- $('#count').textContent=`Done: ${report.results.filter(r=>r.status==='SUCCESS').length} success / ${report.results.length} checks`;
+ updateHero(true);$('#count').textContent=`Done: ${report.results.filter(r=>r.status==='SUCCESS').length} success / ${report.results.length} checks`;
  log('Scan complete.');saveHistory(v,type)}
 function saveHistory(v,type){if(type==='password')return;
  let h=JSON.parse(localStorage.getItem('shadow_osint_history')||'[]');
