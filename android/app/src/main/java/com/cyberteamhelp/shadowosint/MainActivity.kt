@@ -27,11 +27,36 @@ class MainActivity : Activity() {
 
     inner class Bridge {
         @JavascriptInterface fun isNative(): Boolean = true
-        @JavascriptInterface fun version(): String = "2.1.0"
+        @JavascriptInterface fun version(): String = "2.1.1"
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        try { buildUi() } catch (e: Throwable) { fallbackUi(e) }
+    }
+
+    private fun fallbackUi(e: Throwable) {
+        try {
+            val tv = TextView(this)
+            tv.text = "SHADOW OSINT\n\nSafe mode: main screen failed to start.\nPlease reopen the app.\n\nDeveloper: MEHEBUB HASAN SHIMUL"
+            tv.setTextColor(Color.parseColor("#00ff88"))
+            tv.setBackgroundColor(Color.parseColor("#0d1117"))
+            tv.gravity = Gravity.CENTER
+            tv.textSize = 18f
+            tv.setPadding(48, 48, 48, 48)
+            setContentView(tv)
+            try {
+                val w = WebView(this)
+                w.settings.javaScriptEnabled = true
+                w.settings.domStorageEnabled = true
+                web = w
+                setContentView(w)
+                w.loadUrl("file:///android_asset/index.html")
+            } catch (_: Throwable) { }
+        } catch (_: Throwable) { }
+    }
+
+    private fun buildUi() {
         window.statusBarColor = Color.parseColor("#0d1117")
         window.navigationBarColor = Color.parseColor("#0d1117")
 

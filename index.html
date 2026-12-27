@@ -105,7 +105,7 @@ body.native-app #fab{bottom:26px}
 <div id="pull">↓ Release to refresh</div>
 <header class="appbar"><div class="eye"></div>
 <div><h1>SHADOW <span>OSINT</span><small>No backend · No login · No API key · Public data only</small></h1></div>
-<span class="ver">v2.1.0</span></header>
+<span class="ver">v2.1.1</span></header>
 
 <div class="wrap">
 <!-- SCAN -->
@@ -169,7 +169,7 @@ body.native-app #fab{bottom:26px}
 </div>
 <div class="panel"><h2>🧩 API Sources</h2><div id="apiToggles"></div></div>
 <div class="panel"><h2>ℹ About</h2>
-<div class="toolout"><b>SHADOW OSINT APP v2.1.0</b><br>No backend · No login · No API key<br>Public-data OSINT: phone, email, username, IP, domain, URL, hash.<br>
+<div class="toolout"><b>SHADOW OSINT APP v2.1.1</b><br>No backend · No login · No API key<br>Public-data OSINT: phone, email, username, IP, domain, URL, hash.<br>
 Developer: <b>MEHEBUB HASAN SHIMUL</b> · CYBER TEAM HELP<br><br>Phone intelligence sources: google/libphonenumber concepts & metadata structure (Apache-2.0, github.com/google/libphonenumber), embedded BD operator/MCC-MNC prefix table, embedded dial-code/timezone table. Carrier = original prefix assignment; MNP porting can change current operator. No MTProto/Truecaller login, no api_id/api_hash/session, no contact import/resolve or profile-photo download, no personal name/address data. WhatsApp/Telegram: No Public API — manual verification on your own device only.</div>
 <div class="toolbar" style="margin-top:14px"><button class="ghost" id="clearData">🗑 Clear All App Data</button></div>
 </div>
@@ -487,7 +487,7 @@ async function scan(){
  const type=$('#type').value==='auto'?detect(v):$('#type').value;
  $('#detected').innerHTML=`Detected type: <b>${esc(type.toUpperCase())}</b> · Query: ${esc(type==='password'?'••••••••':v)}`;
  grid.innerHTML='';term.textContent='';$('#scanbar').style.display='block';
- report={app:'SHADOW OSINT APP',version:'2.1.0',developer:'MEHEBUB HASAN SHIMUL',query:type==='password'?'(hidden)':v,type,time:new Date().toISOString(),results:[]};
+ report={app:'SHADOW OSINT APP',version:'2.1.1',developer:'MEHEBUB HASAN SHIMUL',query:type==='password'?'(hidden)':v,type,time:new Date().toISOString(),results:[]};
  currentChecks=checksFor(type,v);
  if(!currentChecks.length){$('#scanbar').style.display='none';$('#count').textContent='This API group is disabled in Settings.';return}
  scanDone=0;scanTotal=currentChecks.length;setProgress('Initializing '+scanTotal+' parallel checks…');
