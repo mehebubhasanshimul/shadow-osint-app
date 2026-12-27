@@ -19,6 +19,16 @@ import android.widget.LinearLayout
 import android.widget.ProgressBar
 import android.widget.TextView
 import android.widget.Toast
+import android.app.DownloadManager
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
+import android.net.Uri
+import android.os.Build
+import android.provider.Settings
+import android.graphics.drawable.RippleDrawable
+import android.content.res.ColorStateList
 
 class MainActivity : Activity() {
     private lateinit var web: WebView
@@ -27,7 +37,10 @@ class MainActivity : Activity() {
 
     inner class Bridge {
         @JavascriptInterface fun isNative(): Boolean = true
-        @JavascriptInterface fun version(): String = "2.4.2"
+        @JavascriptInterface fun version(): String = "2.5.0"
+        @JavascriptInterface fun downloadUpdate(url: String) {
+            runOnUiThread { startUpdateDownload(url) }
+        }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -59,6 +72,10 @@ class MainActivity : Activity() {
     private fun buildUi() {
         window.statusBarColor = Color.parseColor("#0d1117")
         window.navigationBarColor = Color.parseColor("#0d1117")
+        try {
+            window.decorView.systemUiVisibility =
+                View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+        } catch (_: Throwable) { }
 
         val root = FrameLayout(this)
         root.setBackgroundColor(Color.parseColor("#0d1117"))
@@ -73,6 +90,16 @@ class MainActivity : Activity() {
         web.settings.allowFileAccess = true
         web.settings.setSupportMultipleWindows(true)
         web.settings.javaScriptCanOpenWindowsAutomatically = true
+        web.settings.setSupportZoom(false)
+        web.settings.builtInZoomControls = false
+        web.settings.displayZoomControls = false
+        web.settings.textZoom = 100
+        web.settings.loadWithOverviewMode = false
+        web.settings.useWideViewPort = true
+        web.isVerticalScrollBarEnabled = false
+        web.isHorizontalScrollBarEnabled = false
+        web.overScrollMode = View.OVER_SCROLL_NEVER
+        web.isHapticFeedbackEnabled = true
         web.addJavascriptInterface(Bridge(), "AndroidApp")
         web.webChromeClient = object : WebChromeClient() {
             // target="_blank" links: capture the new-window URL and open it
@@ -150,6 +177,8 @@ class MainActivity : Activity() {
 
         setContentView(root)
         web.loadUrl("file:///android_asset/index.html")
+        eye.animate().scaleX(1.18f).scaleY(1.18f).setDuration(520)
+            .withEndAction { eye.animate().scaleX(1f).scaleY(1f).setDuration(420).start() }.start()
         Handler(Looper.getMainLooper()).postDelayed({
             splash.animate().alpha(0f).setDuration(450).withEndAction { splash.visibility = View.GONE }.start()
         }, 1100)
@@ -165,19 +194,100 @@ class MainActivity : Activity() {
         navButtons.forEachIndexed { i, b ->
             if (i == index) {
                 b.setTextColor(Color.parseColor("#00ff88"))
-                b.background = GradientDrawable().apply {
+                val pill = GradientDrawable().apply {
                     cornerRadius = 36f
                     setColor(Color.parseColor("#14261d"))
                     setStroke(2, Color.parseColor("#00ff88"))
                 }
+                b.background = RippleDrawable(
+                    ColorStateList.valueOf(Color.parseColor("#5500ff88")), pill, pill)
             } else {
                 b.setTextColor(Color.parseColor("#9fb3c8"))
-                b.background = null
+                b.background = RippleDrawable(
+                    ColorStateList.valueOf(Color.parseColor("#3300ff88")), null, null)
             }
         }
     }
 
     override fun onBackPressed() {
-        if (::web.isInitialized && web.canGoBack()) web.goBack() else super.onBackPressed()
+        if (::web.isInitialized) {
+            web.evaluateJavascript("window.__back?window.__back():false") { handled ->
+                if (handled != "true") {
+                    if (web.canGoBack()) web.goBack() else super.onBackPressed()
+                } else {
+                    // sync native nav highlight to Scan
+                    selectNav(0)
+                }
+            }
+        } else super.onBackPressed()
+    }
+
+    private var updateDownloadId: Long = -1L
+    private var updateReceiver: BroadcastReceiver? = null
+
+    private fun jsProgress(pct: Int, state: String) {
+        try { web.evaluateJavascript("window.onUpdateProgress&&window.onUpdateProgress($pct,'$state')", null) }
+        catch (_: Throwable) { }
+    }
+
+    private fun startUpdateDownload(url: String) {
+        try {
+            if (Build.VERSION.SDK_INT >= 26 && !packageManager.canRequestPackageInstalls()) {
+                Toast.makeText(this, "Install permission দিন, তারপর আবার Download চাপুন", Toast.LENGTH_LONG).show()
+                startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                    Uri.parse("package:$packageName")))
+                jsProgress(0, "error"); return
+            }
+            val req = DownloadManager.Request(Uri.parse(url))
+                .setTitle("SHADOW OSINT update")
+                .setDescription("Downloading update APK")
+                .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE)
+                .setDestinationInExternalPublicDir(
+                    android.os.Environment.DIRECTORY_DOWNLOADS, "SHADOW-OSINT-update.apk")
+                .setMimeType("application/vnd.android.package-archive")
+            val dm = getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager
+            updateDownloadId = dm.enqueue(req)
+            jsProgress(1, "downloading")
+            // progress polling
+            Thread {
+                var done = false
+                while (!done) {
+                    try {
+                        val c = dm.query(DownloadManager.Query().setFilterById(updateDownloadId))
+                        if (c != null && c.moveToFirst()) {
+                            val status = c.getInt(c.getColumnIndexOrThrow(DownloadManager.COLUMN_STATUS))
+                            val soFar = c.getLong(c.getColumnIndexOrThrow(DownloadManager.COLUMN_BYTES_DOWNLOADED_SO_FAR))
+                            val total = c.getLong(c.getColumnIndexOrThrow(DownloadManager.COLUMN_TOTAL_SIZE_BYTES))
+                            val pct = if (total > 0) (soFar * 100 / total).toInt() else 0
+                            runOnUiThread { jsProgress(pct.coerceIn(0, 99), "downloading") }
+                            if (status == DownloadManager.STATUS_SUCCESSFUL) {
+                                done = true
+                                runOnUiThread {
+                                    jsProgress(100, "install")
+                                    try {
+                                        val uri = dm.getUriForDownloadedFile(updateDownloadId)
+                                        val i = Intent(Intent.ACTION_VIEW).apply {
+                                            setDataAndType(uri, "application/vnd.android.package-archive")
+                                            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
+                                        }
+                                        startActivity(i)
+                                    } catch (e: Exception) {
+                                        Toast.makeText(this, "Downloads থেকে APK install করুন", Toast.LENGTH_LONG).show()
+                                    }
+                                }
+                            } else if (status == DownloadManager.STATUS_FAILED) {
+                                done = true
+                                runOnUiThread { jsProgress(0, "error") }
+                            }
+                            c.close()
+                        } else done = true
+                    } catch (_: Throwable) { done = true }
+                    if (!done) Thread.sleep(400)
+                }
+            }.start()
+        } catch (e: Exception) {
+            jsProgress(0, "error")
+            try { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) } catch (_: Exception) { }
+        }
     }
 }

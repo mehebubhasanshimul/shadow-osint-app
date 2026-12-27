@@ -57,7 +57,7 @@ pre{background:#010409;border-radius:10px;padding:11px;overflow:auto;max-height:
 .bottomnav button .ic{font-size:21px;line-height:1}
 .bottomnav button.active{color:var(--accent);background:#00ff8814}
 #fab{position:fixed;right:18px;bottom:96px;z-index:61;width:62px;height:62px;border-radius:50%;font-size:26px;padding:0;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 24px #00ff8855}
-#pull{position:fixed;top:64px;left:50%;transform:translate(-50%,-60px);z-index:55;background:#161b22;border:1px solid var(--accent);color:var(--accent);border-radius:999px;padding:8px 16px;font-size:13px;transition:transform .2s}
+#pull{position:fixed;top:10px;opacity:0;left:50%;transform:translate(-50%,-90px);z-index:55;background:#161b22;border:1px solid var(--accent);color:var(--accent);border-radius:999px;padding:8px 16px;font-size:13px;transition:transform .2s}
 .toolgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:15px}
 .toolout{margin-top:12px;color:#c9d1d9;font-size:13px;line-height:1.6;word-break:break-word}
 .toolout b{color:var(--accent2)}
@@ -99,7 +99,7 @@ body.native-app .bottomnav{display:none}
 body.native-app .wrap{padding-bottom:34px}
 body.native-app #fab{bottom:26px}
 
-/* v2.4.2 BIG RESULT BOXES */
+/* v2.5.0 BIG RESULT BOXES */
 .grid{grid-template-columns:repeat(auto-fill,minmax(430px,1fr));gap:20px}
 .card{border-radius:24px;padding:24px;min-height:230px;border:1px solid #00d9ff33;box-shadow:0 12px 32px #0009,0 0 22px #00ff8810}
 .card h3{font-size:21px;letter-spacing:.3px}
@@ -138,7 +138,7 @@ pre{font-size:12.5px;max-height:340px;padding:14px;border-radius:14px}
 @media(max-width:560px){.grid{grid-template-columns:1fr}.card{padding:20px}.heroAvatar{width:84px;height:84px;font-size:42px}#hero{padding:20px}}
 
 
-/* v2.4.2 professional loading + beautiful results + update popup */
+/* v2.5.0 professional loading + beautiful results + update popup */
 #scanFx{position:relative;overflow:hidden;padding:20px;border-radius:22px;background:linear-gradient(135deg,rgba(0,255,136,.09),rgba(1,4,9,.88) 45%,rgba(0,217,255,.10));box-shadow:0 14px 36px #0009,inset 0 0 0 1px #00ff8822}
 #scanFx:after{content:'';position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,#00d9ff18 50%,transparent 65%);transform:translateX(-120%);animation:scanShine 2.2s infinite;pointer-events:none}
 @keyframes scanShine{to{transform:translateX(120%)}}
@@ -168,12 +168,66 @@ pre{font-size:12.5px;max-height:340px;padding:14px;border-radius:14px}
 @media(max-width:560px){.grid,.toolgrid{grid-template-columns:1fr}.searchrow button{width:100%}}
 .linkList{margin:12px 0;display:flex;flex-direction:column;gap:8px}.linkRow{display:flex;gap:8px;align-items:stretch}.linkRow a{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:#010409;border:1px solid #00d9ff55;border-radius:12px;padding:11px 13px;color:var(--accent2);font-weight:700;text-decoration:none}.linkRow button{flex:0 0 auto;padding:11px 14px}
 #toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%) translateY(20px);z-index:300;max-width:92vw;background:#161b22;border:1px solid var(--accent);color:#fff;padding:14px 20px;border-radius:16px;font-weight:700;box-shadow:0 18px 50px #000c;opacity:0;pointer-events:none;transition:.3s;text-align:center}#toast.on{opacity:1;transform:translateX(-50%)}
+
+/* ===== v2.5.0 PRO UI + native feel ===== */
+html{overflow-x:hidden}body{overflow-x:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overscroll-behavior-y:none}
+input,textarea,pre,.summary{-webkit-user-select:text;user-select:text}
+::-webkit-scrollbar{width:0;height:0;display:none}*{scrollbar-width:none}
+.aurora{position:fixed;inset:-20%;z-index:0;pointer-events:none;filter:blur(60px);opacity:.55;
+ background:radial-gradient(420px 300px at 15% 10%,#00ff8840,transparent 65%),radial-gradient(460px 340px at 88% 22%,#00d9ff38,transparent 65%),radial-gradient(520px 380px at 50% 95%,#bc8cff2e,transparent 65%);
+ animation:auroraMove 14s ease-in-out infinite alternate}
+@keyframes auroraMove{from{transform:translate(-2%,-1%) rotate(0deg) scale(1)}to{transform:translate(2%,2%) rotate(4deg) scale(1.08)}}
+.gridbg{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.16;
+ background-image:linear-gradient(#00ff8814 1px,transparent 1px),linear-gradient(90deg,#00d9ff14 1px,transparent 1px);
+ background-size:44px 44px;mask-image:radial-gradient(ellipse at 50% 0%,#000 30%,transparent 78%)}
+.appbar h1{background:linear-gradient(90deg,#00ff88,#00d9ff,#bc8cff,#00ff88);background-size:220% 100%;
+ -webkit-background-clip:text;background-clip:text;color:transparent;animation:titleFlow 5s linear infinite}
+.appbar h1 span{color:transparent}
+@keyframes titleFlow{to{background-position:-220% 0}}
+#typeLine:after{content:'▌';color:var(--accent);animation:pulse 1s infinite}
+.panel,.card{max-width:100%}
+.grid{grid-template-columns:repeat(auto-fill,minmax(min(430px,100%),1fr))}
+.toolgrid{grid-template-columns:repeat(auto-fill,minmax(min(320px,100%),1fr))}
+input,select,textarea{min-width:0}
+.searchrow input{flex:1 1 200px}
+.bottomnav{box-shadow:0 -8px 30px #000a}
+.bottomnav button{position:relative;overflow:hidden;transition:.25s}
+.bottomnav button.active{background:linear-gradient(135deg,#00ff8826,#00d9ff26);color:var(--accent);box-shadow:inset 0 0 0 1px #00ff8855,0 0 18px #00ff8822}
+.bottomnav button.active .ic{transform:translateY(-2px) scale(1.15)}
+.bottomnav button .ic{transition:.25s}
+button,.chip,.histitem{position:relative;overflow:hidden}
+.ripple{position:absolute;border-radius:50%;background:#ffffff55;transform:scale(0);animation:rip .55s ease-out forwards;pointer-events:none}
+@keyframes rip{to{transform:scale(3.2);opacity:0}}
+#scanElapsed{color:var(--accent2);font-weight:800;font-family:ui-monospace,monospace}
+.phaseDots:after{content:'';animation:dots 1.2s steps(4) infinite}
+@keyframes dots{0%{content:''}25%{content:'.'}50%{content:'..'}75%{content:'...'}}
+.footScore{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.footRing{width:110px;height:110px;border-radius:50%;flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;
+ background:conic-gradient(var(--accent) calc(var(--fp,0)*1%),#21262d 0);position:relative}
+.footRing:before{content:'';position:absolute;inset:9px;border-radius:50%;background:#0d1117}
+.footRing b,.footRing small{position:relative;z-index:1}.footRing b{font-size:32px;color:var(--accent)}.footRing small{color:var(--muted);font-size:10px;letter-spacing:1px}
+.catGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr));gap:12px;margin-top:14px}
+.catCard{background:#01040999;border:1px solid #30363d;border-radius:16px;padding:15px}
+.catCard b{color:#fff}.catCard .cat{color:var(--accent2);font-size:11px;font-weight:900;letter-spacing:1px;text-transform:uppercase}
+.catCard p{color:var(--muted);font-size:13px;line-height:1.55;margin:7px 0 11px}
+.catCard a{display:inline-block;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#04140c!important;font-weight:900;text-decoration:none;padding:9px 14px;border-radius:11px;font-size:13px}
+#updateProgWrap{display:none;margin:14px 0}
+#updateProgBar{height:14px;background:#21262d;border-radius:99px;overflow:hidden}
+#updateProgBar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .3s;box-shadow:0 0 14px #00ff88}
+#updateProgTxt{color:var(--accent2);font-weight:800;margin-top:8px;font-size:14px}
+.updateBtns button.main{flex:1;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#04140c;font-weight:900;padding:15px;border-radius:14px}
+.statusDot{display:inline-block;width:11px;height:11px;border-radius:50%;background:#e3b341;box-shadow:0 0 10px #e3b341;margin-right:8px;animation:pulse 1.2s infinite}
+.statusDot.ok{background:var(--accent);box-shadow:0 0 12px var(--accent);animation:none}
+.statusDot.off{background:#ff7b72;box-shadow:0 0 10px #ff7b72;animation:none}
+@media(max-width:560px){.wrap{padding:12px 10px 104px}.appbar{padding:12px}.appbar h1{font-size:17px}.appbar>div{min-width:0;flex:1}.appbar small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .searchrow{flex-direction:column}.searchrow input{flex:none;height:56px}.searchrow select{flex:none;height:52px;width:100%}.setrow{flex-wrap:wrap}.setrow select{flex:1 1 150px}
+ .heroStats{grid-template-columns:repeat(2,1fr)}.cardbtns button{flex:1}}
 </style></head><body>
-<canvas id="matrix"></canvas>
+<div class="aurora"></div><div class="gridbg"></div><canvas id="matrix"></canvas>
 <div id="pull">↓ Release to refresh</div>
 <header class="appbar"><div class="eye"></div>
-<div><h1>SHADOW <span>OSINT</span><small>Render backend + direct fallback · No login · No API key</small></h1></div>
-<span class="ver">v2.4.2</span></header>
+<div><h1>SHADOW <span>OSINT</span><small><span id="typeLine">Pro OSINT · No login · No API key</span></small></h1></div>
+<span class="ver">v2.5.0</span></header>
 
 <div class="wrap">
 <!-- SCAN -->
@@ -191,7 +245,7 @@ pre{font-size:12.5px;max-height:340px;padding:14px;border-radius:14px}
 </div>
 <div id="detected"></div>
 <div class="scanbar" id="scanbar"><i></i></div>
-<div id="scanFx"><div class="radar"><span class="blip"></span><span class="blip"></span><span class="blip"></span></div><div class="scanmeta"><b>◉ SHADOW SCAN RUNNING</b> <span id="scanPct" style="color:#00d9ff;font-weight:800">0%</span><div class="progress"><i id="scanProg"></i></div><div id="scanStep">Initializing parallel checks…</div></div></div>
+<div id="scanFx"><div class="radar"><span class="blip"></span><span class="blip"></span><span class="blip"></span></div><div class="scanmeta"><b>◉ SHADOW SCAN RUNNING</b> <span id="scanElapsed">0s / 50s</span> <span id="scanPct" style="color:#00d9ff;font-weight:800">0%</span><div class="progress"><i id="scanProg"></i></div><div id="scanStep">Initializing parallel checks…</div></div></div>
 <div id="terminal"></div>
 <div class="notice">⚠ Authorized use only. Public APIs run in parallel from your phone/browser. No MTProto/Truecaller login, no api_id/api_hash, no paid keys, leaked databases or private personal data. WhatsApp/Telegram phone lookup has No Public API — manual fallback cards only. CORS/TIMEOUT on one card never stops the others. LINK CHECK cards only open the public profile page — existence is not scraped or bypassed.</div>
 </div>
@@ -216,6 +270,18 @@ pre{font-size:12.5px;max-height:340px;padding:14px;border-radius:14px}
 <div class="panel"><h2>🧬 Hash Generator</h2><div class="row"><input id="hashq" placeholder="Text to hash"><button id="hashBtn">Hash</button></div><div class="toolout" id="hashOut"></div></div>
 <div class="panel"><h2>🔐 Password Strength</h2><div class="row"><input id="pwq" type="password" placeholder="Check locally only"><button id="pwBtn">Check</button></div><div class="toolout" id="pwOut"></div></div>
 </div>
+<div class="panel" style="margin-top:16px"><h2>🧰 Open-Source OSINT Tools Catalog</h2>
+<div class="row"><input id="catSearch" placeholder="Search tools… (sherlock, domain, phone)"></div>
+<div class="catGrid" id="catGrid"></div>
+<div class="notice">Lawful open-source tools only. Use only on your own or authorized targets. Links open the official project/site.</div></div>
+<div class="toolgrid" style="margin-top:16px">
+<div class="panel"><h2>🔤 Base64 / URL Codec</h2><div class="row"><input id="codecq" placeholder="Text…"></div>
+<div class="row" style="margin-top:9px"><button id="b64e">Base64 Encode</button><button id="b64d" class="ghost">Decode</button><button id="urle" class="ghost">URL Encode</button></div>
+<div class="toolout" id="codecOut"></div></div>
+<div class="panel"><h2>🎟 JWT Decoder</h2><div class="row"><input id="jwtq" placeholder="eyJ…"><button id="jwtBtn">Decode</button></div><div class="toolout" id="jwtOut"></div></div>
+<div class="panel"><h2>🆔 UUID Generator</h2><div class="row"><button id="uuidBtn">Generate UUID v4</button></div><div class="toolout" id="uuidOut"></div></div>
+<div class="panel"><h2>⏱ Timestamp Converter</h2><div class="row"><input id="tsq" placeholder="Unix seconds or date"><button id="tsBtn">Convert</button></div><div class="toolout" id="tsOut"></div></div>
+</div>
 </section>
 
 <!-- HISTORY -->
@@ -230,19 +296,19 @@ pre{font-size:12.5px;max-height:340px;padding:14px;border-radius:14px}
 <div class="setrow"><label>Accent theme<small>Cyberpunk accent color</small></label>
 <select id="accentSel" style="flex:0 1 160px"><option value="#00ff88">Neon Green</option><option value="#00d9ff">Cyber Cyan</option><option value="#bc8cff">Violet</option><option value="#ff2e63">Horror Red</option><option value="#ffb300">Amber</option></select></div>
 <div class="setrow"><label>API timeout<small>Per-check timeout</small></label>
-<select id="timeoutSel" style="flex:0 1 160px"><option value="6000">6 seconds</option><option value="9000">9 seconds</option><option value="15000">15 seconds</option><option value="25000">25 seconds</option></select></div>
+<select id="timeoutSel" style="flex:0 1 160px"><option value="6000">6 seconds</option><option value="9000">9 seconds</option><option value="20000">20 seconds</option><option value="30000">30 seconds</option><option value="15000">15 seconds</option><option value="25000">25 seconds</option></select></div>
 <div class="setrow"><label>Haptics<small>Vibrate on scan / tap</small></label>
 <span class="switch"><input type="checkbox" id="hapticSw" checked><i></i></span></div>
-<div class="setrow"><label>Backend URL<small>Default: https://shadow-osint-app-backend.onrender.com · editable · empty = direct scan · auto fallback if unreachable/cold start</small></label>
-<input id="backendUrl" placeholder="https://shadow-osint-app-backend.onrender.com" style="flex:0 1 260px;background:#0d1117;color:#e6edf3;border:1px solid #30363d;border-radius:10px;padding:10px"></div>
-<div class="setrow"><label>App update<small id="updateStatus">Current version v2.4.2 · GitHub Releases check</small></label>
+<div class="setrow"><label><span class="statusDot" id="backendDot"></span>Cloud Engine<small id="backendStatus">Checking connection…</small></label>
+<button class="ghost" id="backendPingBtn">↻ Ping</button></div>
+<div class="setrow"><label>App update<small id="updateStatus">Current version v2.5.0 · GitHub Releases check</small></label>
 <button class="ghost" id="checkUpdateBtn">↻ Check update</button></div>
 <div class="setrow"><label>Matrix background<small>Animated rain effect</small></label>
 <span class="switch"><input type="checkbox" id="matrixSw" checked><i></i></span></div>
 </div>
 <div class="panel"><h2>🧩 API Sources</h2><div id="apiToggles"></div></div>
 <div class="panel"><h2>ℹ About</h2>
-<div class="toolout"><b>SHADOW OSINT APP v2.4.2</b><br>Render backend default + direct fallback · No login · No API key<br>Public-data OSINT: phone, email, username, IP, domain, URL, hash.<br>
+<div class="toolout"><b>SHADOW OSINT APP v2.5.0</b><br>Cloud engine + direct fallback · No login · No API key<br>Public-data OSINT: phone, email, username, IP, domain, URL, hash.<br>
 Developer: <b>MEHEBUB HASAN SHIMUL</b> · CYBER TEAM HELP<br><br>Phone intelligence sources: google/libphonenumber concepts & metadata structure (Apache-2.0, github.com/google/libphonenumber), embedded BD operator/MCC-MNC prefix table, embedded dial-code/timezone table. Carrier = original prefix assignment; MNP porting can change current operator. No MTProto/Truecaller login, no api_id/api_hash/session, no contact import/resolve or profile-photo download, no personal name/address data. WhatsApp/Telegram: No Public API — manual verification on your own device only.</div>
 <div class="toolbar" style="margin-top:14px"><button class="ghost" id="clearData">🗑 Clear All App Data</button></div>
 </div>
@@ -257,7 +323,8 @@ Developer: <b>MEHEBUB HASAN SHIMUL</b> · CYBER TEAM HELP<br><br>Phone intellige
 <h2 id="updateTitle">Update available</h2>
 <div class="uver" id="updateVersion"></div>
 <div class="changelog" id="updateChangelog"></div>
-<div class="updateBtns"><a id="updateDownload" href="#" target="_blank" rel="noopener">⬇ Download / Install APK</a>
+<div id="updateProgWrap"><div id="updateProgBar"><i id="updateProgFill"></i></div><div id="updateProgTxt">Downloading… 0%</div></div>
+<div class="updateBtns"><button class="main" id="updateDownloadBtn">⬇ Download &amp; Install</button>
 <button class="ghost" id="updateLater">Later</button></div>
 <div class="notice">APK GitHub Release থেকে আসবে। Android জিজ্ঞেস করলে install permission দিন। আগের version-এর উপরেই in-place update হবে।</div>
 </div></div>
@@ -269,25 +336,25 @@ Developer: <b>MEHEBUB HASAN SHIMUL</b> · CYBER TEAM HELP<br><br>Phone intellige
 <button data-tab="settings"><span class="ic">⚙</span>Settings</button>
 </nav>
 <script>
+const APP_VERSION='2.5.0';
 const $=s=>document.querySelector(s),grid=$('#grid'),term=$('#terminal');
 let report=null,currentChecks=[],scanDone=0,scanTotal=0;
 function setProgress(step){const pct=scanTotal?Math.round(scanDone/scanTotal*100):0;const f=$('#scanFx');if(f){f.classList.add('on');$('#scanProg').style.width=pct+'%';$('#scanPct').textContent=pct+'%';if(step)$('#scanStep').textContent=step}}
 const settings=JSON.parse(localStorage.getItem('shadow_osint_settings')||'{}');
-settings.accent=settings.accent||'#00ff88';settings.timeout=settings.timeout||9000;
+settings.accent=settings.accent||'#00ff88';settings.timeout=settings.timeout||15000;if(settings.timeout===9000)settings.timeout=15000;
 settings.haptics=settings.haptics!==false;settings.matrix=settings.matrix!==false;
 settings.disabled=settings.disabled||[];
-function keepAlive(){try{if(settings.backend)fetch(settings.backend+'/health').catch(()=>{})}catch(e){}} setTimeout(keepAlive,1500); setInterval(keepAlive,600000);
-const DEFAULT_BACKEND='https://shadow-osint-app-backend.onrender.com';
-if(!settings.backendMigrated240){if(!settings.backend)settings.backend=DEFAULT_BACKEND;settings.backendMigrated240=true;setTimeout(()=>saveSettings(),0)}
+const BACKEND='https://shadow-osint-app-backend.onrender.com';
+function keepAlive(){try{fetch(BACKEND+'/health').catch(()=>{})}catch(e){}} setTimeout(keepAlive,1500); setInterval(keepAlive,600000);
+delete BACKEND;delete BACKENDMigrated240;
 function saveSettings(){localStorage.setItem('shadow_osint_settings',JSON.stringify(settings))}
 function haptic(ms=18){if(settings.haptics&&navigator.vibrate)navigator.vibrate(ms)}
 document.documentElement.style.setProperty('--accent',settings.accent);
-$('#accentSel').value=settings.accent;$('#timeoutSel').value=String(settings.timeout);
-$('#hapticSw').checked=settings.haptics;$('#matrixSw').checked=settings.matrix;$('#backendUrl').value=settings.backend;
+$('#accentSel').value=settings.accent;if(![...$('#timeoutSel').options].some(o=>o.value==settings.timeout)){const o=document.createElement('option');o.value=settings.timeout;o.textContent=(settings.timeout/1000)+' seconds';$('#timeoutSel').appendChild(o)}$('#timeoutSel').value=String(settings.timeout);
+$('#hapticSw').checked=settings.haptics;$('#matrixSw').checked=settings.matrix;
 $('#accentSel').onchange=e=>{settings.accent=e.target.value;document.documentElement.style.setProperty('--accent',settings.accent);saveSettings();haptic()};
 $('#timeoutSel').onchange=e=>{settings.timeout=+e.target.value;saveSettings()};
 $('#hapticSw').onchange=e=>{settings.haptics=e.target.checked;saveSettings();haptic(30)};
-$('#backendUrl').onchange=e=>{settings.backend=e.target.value.trim().replace(/\/$/,'');saveSettings();haptic()};
 $('#matrixSw').onchange=e=>{settings.matrix=e.target.checked;saveSettings();$('#matrix').style.display=settings.matrix?'':'none'};
 if(!settings.matrix)$('#matrix').style.display='none';
 /* matrix */
@@ -305,9 +372,9 @@ $('#fab').onclick=()=>{showTab('scan');$('#q').focus();haptic(25)};
 let touchY=null;
 addEventListener('touchstart',e=>{if(scrollY===0)touchY=e.touches[0].clientY},{passive:true});
 addEventListener('touchmove',e=>{if(touchY===null)return;const d=e.touches[0].clientY-touchY;
-$('#pull').style.transform=`translate(-50%,${Math.min(d-40,30)}px)`},{passive:true});
+$('#pull').style.opacity=d>25?'1':'0';$('#pull').style.transform=`translate(-50%,${Math.min(d-40,54)}px)`},{passive:true});
 addEventListener('touchend',e=>{if(touchY===null)return;const d=e.changedTouches[0].clientY-touchY;
-$('#pull').style.transform='translate(-50%,-60px)';touchY=null;
+$('#pull').style.opacity='0';$('#pull').style.transform='translate(-50%,-90px)';touchY=null;
 if(d>110){haptic(35);if(report&&$('#q').value.trim())scan();else location.reload()}});
 
 function log(m){term.style.display='block';term.textContent+=`[${new Date().toLocaleTimeString()}] ${m}\n`;term.scrollTop=term.scrollHeight}
@@ -473,7 +540,20 @@ function checksFor(type,v){
    if(r.status==='SUCCESS')r.summary=kv({username:r.data.username,full_name:r.data.full_name,location:r.data.location,date_joined:r.data.date_joined});return r});
   add('telegram','✈ Telegram Profile','Public link check',async()=>link('https://t.me/'+enc,'Open t.me/'+v));
   add('instagram','📸 Instagram Profile','Public link check',async()=>link('https://www.instagram.com/'+enc+'/','Open Instagram profile'));
-  add('tiktok','🎵 TikTok Profile','Public link check',async()=>link('https://www.tiktok.com/@'+enc,'Open TikTok profile'));
+  add('tiktok','🎵 TikTok Account Details','Public oEmbed profile (no login)',async()=>{
+   const url='https://www.tiktok.com/@'+v.replace(/^@/,'');
+   const r=await fetchJSON('https://www.tiktok.com/oembed?url='+encodeURIComponent(url));
+   if(r.status==='SUCCESS'&&r.data.author_name){r.summary=`<div class="profileRow"><div style="font-size:44px">🎵</div><div><div class="pid">${esc(r.data.author_name)}</div><div>@${esc(v.replace(/^@/,''))} · ${esc(r.data.title||'TikTok Creator Profile')}</div><a href="${esc(r.data.author_url||url)}" target="_blank" rel="noopener">Open TikTok profile ↗</a></div></div>`+kv({author:r.data.author_name,username:'@'+v.replace(/^@/,''),profile:r.data.author_url||url,provider:r.data.provider_name||'TikTok'})}
+   else if(r.status==='SUCCESS')return nf(r.data,'TikTok profile not found via public oEmbed.');
+   return r});
+  add('codeforces','🏆 Codeforces','Public user API',async()=>{const r=await fetchJSON('https://codeforces.com/api/user.info?handles='+enc);
+   if(r.status==='SUCCESS'){const u=r.data.result?.[0];if(u)r.summary=kv({handle:u.handle,rating:u.rating,max_rating:u.maxRating,rank:u.rank,country:u.country,city:u.city,friends:u.friendOfCount})}return r});
+  add('stackexchange','💬 Stack Exchange','Public users API',async()=>{const r=await fetchJSON('https://api.stackexchange.com/2.3/users?order=desc&sort=reputation&inname='+enc+'&site=stackoverflow');
+   if(r.status==='SUCCESS'){const items=r.data.items||[];if(!items.length)return nf(r.data,'No Stack Overflow user found.');
+    r.summary=items.slice(0,5).map(u=>kv({name:u.display_name,reputation:u.reputation,location:u.location,profile:u.link})).join('<hr style="border-color:#21262d">')}return r});
+  add('ddg','🦆 DuckDuckGo Instant Answer','Public instant-answer API',async()=>{const r=await fetchJSON('https://api.duckduckgo.com/?q='+enc+'&format=json&no_html=1&skip_disambig=1');
+   if(r.status==='SUCCESS'){if(!r.data.Heading&&!r.data.AbstractText)return nf(r.data,'No instant answer for this username.');
+    r.summary=kv({heading:r.data.Heading,abstract:r.data.AbstractText,source:r.data.AbstractSource,url:r.data.AbstractURL})}return r});
   add('x','𝕏 X Profile','Public link check',async()=>link('https://x.com/'+enc,'Open X profile'));
  }
  if(type==='ip'){
@@ -547,6 +627,21 @@ function checksFor(type,v){
    }catch(e){return{status:'CORS/TIMEOUT',http:0,data:{error:String(e)}}}
    finally{clearTimeout(t)}});
  }
+ /* Google/Bing/DDG search LINK cards (no scraping) */
+ if(type!=='password'){
+  const queries=type==='username'?[`"${v}"`,`"${v}" site:facebook.com OR site:instagram.com OR site:tiktok.com`,`"${v}" site:github.com OR site:linkedin.com OR site:x.com`]
+   :type==='email'?[`"${v}"`,`"${v}" site:github.com OR site:linkedin.com`]
+   :type==='phone'?[`"${v}"`,`"${v}" whatsapp OR telegram OR facebook`]
+   :(type==='domain'||type==='url')?(()=>{let h=v;try{h=new URL(v).hostname}catch{}return[`site:${h}`,`"${h}"`]})()
+   :[`"${v}"`];
+  const links=queries.flatMap(q=>[['Google',`https://www.google.com/search?q=${encodeURIComponent(q)}`],
+   ['Bing',`https://www.bing.com/search?q=${encodeURIComponent(q)}`],
+   ['DuckDuckGo',`https://duckduckgo.com/?q=${encodeURIComponent(q)}`]]
+   .map(([n,u])=>({label:n+': '+q,url:u})));
+  add('websearch','🔎 Web Search — Google / Bing / DuckDuckGo','Search link cards · no scraping/bypass',async()=>({status:'LINK CHECK',http:0,
+   data:{queries,links,note:'Tap a link to open search results in your browser. No Google scraping or captcha bypass.'},
+   summary:'সেরা রেজাল্ট দেখতে নিচের Google/Bing/DuckDuckGo লিংকে চাপ দিন — সার্চ পেজ ব্রাউজারে খুলবে।'}));
+ }
  return C}
 
 
@@ -565,7 +660,7 @@ function heroAvatarHTML(){
  return TYPE_ICON[heroType]||'🕵️'}
 function updateHero(done){
  const hero=$('#hero');if(!hero||!report)return;
- const R=report.results,total=scanTotal||R.length;
+ const R=report.results,total=done?R.length:(scanTotal||R.length);
  const okN=R.filter(r=>r.status==='SUCCESS').length;
  const nfN=R.filter(r=>r.status==='NOT FOUND').length;
  const warnN=R.filter(r=>['CORS/TIMEOUT','ERROR'].includes(r.status)).length;
@@ -599,7 +694,7 @@ function updateHero(done){
 let toastTm;function toast(msg){const t=$('#toast');if(!t)return;t.textContent=msg;t.classList.add('on');clearTimeout(toastTm);toastTm=setTimeout(()=>t.classList.remove('on'),4200)}
 function collectLinks(data,extra){const out=[],seen=new Set();const add=(u,label)=>{if(typeof u==='string'&&/^https?:\/\//i.test(u)&&!seen.has(u)){seen.add(u);out.push({url:u,label:label||u})}};
  add(extra);const walk=(o,d)=>{if(!o||d>4||out.length>=30)return;if(Array.isArray(o)){o.forEach(x=>walk(x,d+1));return}if(typeof o==='object'){
-  if(o.profile_url||o.url){add(o.profile_url||o.url,(o.site?o.site+' · ':'')+(o.profile_id||o.username||'')+' — '+(o.profile_url||o.url))}
+  if(o.profile_url||o.url){add(o.profile_url||o.url,o.label||((o.site?o.site+' · ':'')+(o.profile_id||o.username||'')+' — '+(o.profile_url||o.url)))}
   for(const[k,v]of Object.entries(o)){if(typeof v==='string'&&/(^|_)(html_url|profile_url|profileUrl|web_url|url|link|blog|homepage|website)$/i.test(k))add(v);else walk(v,d+1)}}};
  walk(data,0);return out.slice(0,30)}
 function linksHTML(links){if(!links.length)return'';return '<div class="linkList">'+links.map(l=>`<div class="linkRow"><a href="${esc(l.url)}" target="_blank" rel="noopener">↗ ${esc(l.label)}</a><button class="ghost copylink" data-url="${esc(l.url)}">Copy link</button></div>`).join('')+'</div>'}
@@ -628,6 +723,30 @@ async function runCheck(check,el){
  el.querySelector('.retry').onclick=()=>{haptic();runCheck(check,el)};
  scanDone++;updateHero(scanDone>=scanTotal);setProgress('✓ '+check.title+' → '+r.status+'  ('+scanDone+'/'+scanTotal+')');log('✓ '+check.title+' → '+r.status);return result}
 
+let scanStart=0,scanTimer=null,scanStepTxt='';
+const _setProgress=setProgress;
+setProgress=function(step){if(step)scanStepTxt=step;
+ const elapsed=scanStart?(Date.now()-scanStart)/1000:0;
+ const byDone=scanTotal?scanDone/scanTotal*100:0;
+ const byTime=Math.min(92,elapsed/50*100);
+ const pct=scanDone>=scanTotal&&scanTotal?100:Math.min(97,Math.max(byDone,byTime));
+ const f=$('#scanFx');if(f){f.classList.add('on');$('#scanProg').style.width=pct+'%';
+  $('#scanPct').textContent=Math.round(pct)+'%';
+  const el=$('#scanElapsed');if(el)el.textContent=elapsed.toFixed(0)+'s / 50s';
+  $('#scanStep').innerHTML=esc(scanStepTxt||'Scanning')+'<span class="phaseDots"></span> · '+scanDone+'/'+scanTotal+' checks'}};
+function backendSummary(c){
+ const d=c.data||{};
+ if(c.source==='Sherlock-style username check')return 'Found on <b>'+d.found_count+' / '+d.checked+'</b> sites:<br>'+
+  (d.found||[]).map(f=>'✓ '+esc(f.site)+' · ID: '+esc(f.profile_id||f.username)).join('<br>');
+ if(c.source==='Digital Footprint Summary')return footprintHTML(d);
+ if(c.source.startsWith('Web Search'))return 'সেরা রেজাল্ট দেখতে নিচের Google/Bing/DuckDuckGo লিংকে চাপ দিন।';
+ if(c.source.startsWith('TikTok'))return d.author_name?kv({author:d.author_name,profile:d.author_url,title:d.title}):undefined;
+ if(typeof d==='object'&&!Array.isArray(d))return kv(Object.fromEntries(Object.entries(d).filter(([,x])=>typeof x!=='object')));
+ return undefined}
+function footprintHTML(d){
+ return `<div class="footScore"><div class="footRing" style="--fp:${d.footprint_score||0}"><b>${d.footprint_score??0}</b><small>FOOTPRINT</small></div>
+ <div>${kv({level:d.level,sources_with_data:d.sources_with_data,sources_checked:d.sources_checked,
+ public_profiles_found:d.public_profiles_found,known_breaches:d.known_breaches,note:d.note})}</div></div>`}
 async function scan(){
  const v=$('#q').value.trim();if(!v){toast('Enter phone, email, username, IP, domain, URL or hash');return}
  haptic(30);
@@ -635,36 +754,55 @@ async function scan(){
  $('#detected').innerHTML=`Detected type: <b>${esc(type.toUpperCase())}</b> · Query: ${esc(type==='password'?'••••••••':v)}`;
  grid.innerHTML='';term.textContent='';$('#scanbar').style.display='block';
  heroType=type;heroQuery=type==='password'?'••••••••':v;
- report={app:'SHADOW OSINT APP',version:'2.4.2',developer:'MEHEBUB HASAN SHIMUL',query:type==='password'?'(hidden)':v,type,time:new Date().toISOString(),results:[]};
+ report={app:'SHADOW OSINT APP',version:APP_VERSION,developer:'MEHEBUB HASAN SHIMUL',query:type==='password'?'(hidden)':v,type,time:new Date().toISOString(),results:[]};
  currentChecks=checksFor(type,v);
- const directChecks=currentChecks;
- if(settings.backend&&type!=='password'){
-  scanDone=0;scanTotal=currentChecks.length;updateHero(false);
-  setProgress('☁ Waking backend '+settings.backend+' …');
-  try{
-   log('Backend scan: '+settings.backend+' (Render free plan may take 30-60s to wake)…');
-   const ctl=new AbortController();const tm=setTimeout(()=>ctl.abort(),75000);
-   const started=Date.now();const tick=setInterval(()=>setProgress('☁ Backend scan running… '+Math.round((Date.now()-started)/1000)+'s (Render cold start can take a while)'),1000);
-   const r=await fetch(settings.backend+'/scan?q='+encodeURIComponent(v)+'&type='+encodeURIComponent(type),{signal:ctl.signal});
-   clearTimeout(tm);clearInterval(tick);
-   if(r.ok){const d=await r.json();
-    if(d.cards&&d.cards.length){currentChecks=d.cards.map((c,i)=>({id:'backend'+i,title:c.source,desc:'Backend · '+(c.ms?c.ms+'ms':''),
-     run:async()=>({status:c.status,http:c.http||0,data:c.data,url:c.url,
-      summary:c.source==='Sherlock-style username check'&&c.data?('Found on '+c.data.found_count+' / '+c.data.checked+' sites:\n'+c.data.found.map(f=>'✓ '+esc(f.site)+' · ID: '+esc(f.profile_id||f.username)+' · <a href="'+esc(f.profile_url||f.url)+'" target="_blank" rel="noopener">'+esc(f.profile_url||f.url)+'</a>').join('\n')):undefined})}));
-     if(type==='email'){currentChecks=currentChecks.filter(c=>!/gravatar|xposedornot breach/i.test(c.title));
-      currentChecks=currentChecks.concat(directChecks.filter(c=>['gravatar','xposed','githubemail'].includes(c.id)))}
-     log('Backend returned '+d.cards.length+' cards, score '+d.summary.data_score+'%');}
-   } else log('Backend HTTP '+r.status+' — direct scan fallback');
-  }catch(e){try{clearInterval(tick)}catch(_){}log('Backend unreachable/cold-start timeout — direct scan fallback')}
- }
  if(!currentChecks.length){$('#scanbar').style.display='none';$('#count').textContent='This API group is disabled in Settings.';return}
- scanDone=0;scanTotal=currentChecks.length;updateHero(false);setProgress('Initializing '+scanTotal+' parallel checks…');
- $('#count').textContent=currentChecks.length+' checks running in parallel…';
- log(`SHADOW OSINT scan: ${type} (${currentChecks.length} parallel checks)`);
- const cards=currentChecks.map(renderCard);
- await Promise.allSettled(currentChecks.map((c,i)=>runCheck(c,cards[i])));
- $('#scanbar').style.display='none';setProgress('Scan complete — '+scanDone+'/'+scanTotal+' checks');setTimeout(()=>$('#scanFx').classList.remove('on'),1600);haptic(45);
- updateHero(true);$('#count').textContent=`Done: ${report.results.filter(r=>r.status==='SUCCESS').length} success / ${report.results.length} checks`;
+ scanDone=0;scanTotal=currentChecks.length;scanStart=Date.now();
+ updateHero(false);setProgress('Initializing parallel checks (50s window, partial results stream in)');
+ clearInterval(scanTimer);scanTimer=setInterval(()=>setProgress(),500);
+ $('#count').textContent='Scanning… results appear as each source answers';
+ log(`SHADOW OSINT scan: ${type} (${currentChecks.length} direct + cloud checks, 50s window)`);
+ const jobs=currentChecks.map(c=>runCheck(c,renderCard(c)));
+ /* Cloud engine in parallel — extra cards stream in when ready */
+ if(type!=='password'){
+  scanTotal+=1;
+  const cloud=(async()=>{
+   try{
+    const ctl=new AbortController();const tm=setTimeout(()=>ctl.abort(),50000);
+    const r=await fetch(BACKEND+'/scan?q='+encodeURIComponent(v)+'&type='+encodeURIComponent(type),{signal:ctl.signal});
+    clearTimeout(tm);
+    if(!r.ok)throw new Error('HTTP '+r.status);
+    const d=await r.json();
+    const keep=/sherlock|footprint|web search|tiktok|phone intelligence|whatsapp|telegram|caller|codeforces|stack exchange|duckduckgo/i;
+    const extra=(d.cards||[]).filter(c=>keep.test(c.source)&&!/web search/i.test(c.source));
+    scanTotal+=extra.length-1;
+    for(const c of extra){
+     const chk={id:'cloud-'+c.source,title:c.source,desc:'Cloud engine'+(c.ms?' · '+c.ms+'ms':''),
+      run:async()=>({status:c.status,http:c.http||0,data:c.data,url:c.url,summary:backendSummary(c)})};
+     currentChecks.push(chk);jobs.push(runCheck(chk,renderCard(chk)))}
+    log('Cloud engine returned '+extra.length+' extra cards');
+    setProgress('Cloud results added');
+   }catch(e){scanDone++;log('Cloud engine slow/unreachable — direct results continue');setProgress('Direct results (cloud fallback)')}
+  })();
+  jobs.push(cloud);
+ }
+ await Promise.allSettled(jobs);
+ /* client digital footprint if cloud card missing */
+ if(type!=='password'&&!report.results.some(r=>/footprint/i.test(r.title))){
+  const okN=report.results.filter(r=>r.status==='SUCCESS').length;
+  const profs=report.results.filter(r=>r.status==='SUCCESS'&&/github|gitlab|dev\.to|tiktok|instagram|telegram|reddit|keybase|docker|codeforces/i.test(r.title)).length;
+  const score=Math.min(100,Math.round(okN/Math.max(1,report.results.length)*100)+Math.min(20,profs*2));
+  const d={footprint_score:score,level:score>=65?'HIGH':score>=35?'MEDIUM':'LOW',
+   sources_with_data:okN,sources_checked:report.results.length,public_profiles_found:profs,
+   known_breaches:0,note:'Score from public sources only. A found profile may belong to a different person.'};
+  const chk={id:'footprint',title:'👣 Digital Footprint Summary',desc:'Combined public footprint score',
+   run:async()=>({status:'SUCCESS',http:200,data:d,summary:footprintHTML(d)})};
+  scanTotal++;await runCheck(chk,renderCard(chk));
+ }
+ clearInterval(scanTimer);
+ $('#scanbar').style.display='none';scanDone=scanTotal;setProgress('Scan complete');
+ setTimeout(()=>$('#scanFx').classList.remove('on'),1800);haptic(45);
+ updateHero(true);$('#count').textContent=`Done in ${Math.round((Date.now()-scanStart)/1000)}s: ${report.results.filter(r=>r.status==='SUCCESS').length} success / ${report.results.length} checks`;
  log('Scan complete.');saveHistory(v,type)}
 function saveHistory(v,type){if(type==='password')return;
  let h=JSON.parse(localStorage.getItem('shadow_osint_history')||'[]');
@@ -696,12 +834,11 @@ document.querySelectorAll('[data-api]').forEach(sw=>sw.onchange=()=>{
  settings.disabled=sw.checked?settings.disabled.filter(x=>x!==k):[...new Set([...settings.disabled,k])];
  saveSettings();haptic();sw.closest('.setrow').querySelector('small').textContent=sw.checked?'Enabled':'Disabled'});
 /* in-app update check (GitHub Releases) */
-const APP_VERSION='2.4.2';
 function verParts(v){return String(v||'').replace(/^v/i,'').split('.').map(x=>parseInt(x,10)||0)}
 function isNewer(a,b){const x=verParts(a),y=verParts(b);for(let i=0;i<3;i++){if((x[i]||0)!==(y[i]||0))return (x[i]||0)>(y[i]||0)}return false}
 async function fetchLatestRelease(){
- const urls=[];if(settings.backend)urls.push(settings.backend.replace(/\/$/,'')+'/update-check');
- urls.push('https://shadow-osint-app-backend.onrender.com/update-check');
+ const urls=[];if(BACKEND)urls.push(BACKEND+'/update-check');
+ 
  for(const u of [...new Set(urls)]){try{const ctl=new AbortController();const tm=setTimeout(()=>ctl.abort(),45000);
   const r=await fetch(u,{signal:ctl.signal});clearTimeout(tm);if(!r.ok)continue;const d=await r.json();
   if(d&&(d.version||d.tag_name))return{latest:String(d.version||d.tag_name).replace(/^v/i,''),name:d.name,body:d.body,download:d.apk_url||d.html_url};}catch(e){}}
@@ -718,7 +855,7 @@ async function checkUpdate(manual){
    if(!manual&&localStorage.getItem('shadow_osint_update_dismissed')===latest){if(st)st.textContent='Update v'+latest+' available (postponed)';return}
    $('#updateVersion').textContent='SHADOW OSINT v'+latest+' · you have v'+APP_VERSION;
    $('#updateChangelog').textContent=(d.name?d.name+'\n\n':'')+(d.body||'New version available on GitHub Releases.');
-   $('#updateDownload').href=d.download||'#';
+   $('#updateModal').dataset.download=d.download||'';
    $('#updateModal').dataset.version=latest;
    $('#updateModal').classList.add('on');haptic(35);
    if(st)st.textContent='Update v'+latest+' available — tap Download / Install APK';
@@ -732,9 +869,105 @@ async function checkUpdate(manual){
  }finally{if(btn)btn.disabled=false}
 }
 $('#checkUpdateBtn').onclick=()=>checkUpdate(true);
+window.onUpdateProgress=function(pct,state){
+ const w=$('#updateProgWrap');w.style.display='block';
+ $('#updateProgFill').style.width=pct+'%';
+ $('#updateProgTxt').textContent=state==='install'?'✓ Download complete — install prompt opening…'
+  :state==='error'?'Download failed — আবার চেষ্টা করুন'
+  :'Downloading update… '+pct+'%';
+ if(state==='error')$('#updateDownloadBtn').disabled=false};
+$('#updateDownloadBtn').onclick=()=>{
+ const url=$('#updateModal').dataset.download;if(!url)return toast('Download link not ready');
+ haptic(30);
+ if(window.AndroidApp&&AndroidApp.downloadUpdate){$('#updateDownloadBtn').disabled=true;window.onUpdateProgress(0,'start');AndroidApp.downloadUpdate(url)}
+ else window.open(url,'_blank')};
 $('#updateLater').onclick=()=>{const v=$('#updateModal').dataset.version;if(v)localStorage.setItem('shadow_osint_update_dismissed',v);$('#updateModal').classList.remove('on');haptic()};
 $('#updateModal').addEventListener('click',e=>{if(e.target.id==='updateModal')$('#updateLater').click()});
 setTimeout(()=>checkUpdate(false),1800);
+
+/* backend status (URL never shown) */
+async function pingBackend(){
+ const dot=$('#backendDot'),st=$('#backendStatus');if(!dot)return;
+ dot.className='statusDot';st.textContent='Checking connection…';
+ try{const ctl=new AbortController();const tm=setTimeout(()=>ctl.abort(),20000);
+  const r=await fetch(BACKEND+'/health',{signal:ctl.signal});clearTimeout(tm);
+  if(!r.ok)throw 0;const d=await r.json();
+  dot.className='statusDot ok';st.textContent='✓ Backend Connected · engine v'+(d.version||'');
+ }catch(e){dot.className='statusDot off';st.textContent='Offline / waking up — direct scan fallback active'}}
+$('#backendPingBtn').onclick=()=>{haptic();pingBackend()};
+setTimeout(pingBackend,600);
+/* animated typing subtitle */
+(()=>{const lines=['Pro OSINT · No login · No API key','Phone · Email · Username · IP · Domain',
+ 'Digital footprint · TikTok · Google search links','50s deep scan · partial results stream in'];
+ const el=$('#typeLine');if(!el)return;let li=0,ci=0,del=false;
+ setInterval(()=>{const t=lines[li];ci+=del?-1:1;el.textContent=t.slice(0,ci);
+  if(!del&&ci>=t.length){del=true;ci=t.length+14}else if(del&&ci<=0){del=false;li=(li+1)%lines.length;ci=0}},55)})();
+/* material ripple */
+document.addEventListener('pointerdown',e=>{
+ const b=e.target.closest('button,.chip,.histitem,.catCard a');if(!b)return;
+ const r=b.getBoundingClientRect(),d=Math.max(r.width,r.height);
+ const rip=document.createElement('span');rip.className='ripple';
+ rip.style.cssText=`width:${d}px;height:${d}px;left:${e.clientX-r.left-d/2}px;top:${e.clientY-r.top-d/2}px`;
+ b.appendChild(rip);setTimeout(()=>rip.remove(),600)},{passive:true});
+/* native back handling hook */
+window.__back=function(){
+ if($('#updateModal').classList.contains('on')){$('#updateLater').click();return true}
+ const active=document.querySelector('.tabpage.active');
+ if(active&&active.id!=='tab-scan'){showTab('scan');
+  document.querySelectorAll('.bottomnav button').forEach(b=>b.classList.toggle('active',b.dataset.tab==='scan'));return true}
+ return false};
+/* open-source tools catalog */
+const CATALOG=[
+['Sherlock','Username','https://github.com/sherlock-project/sherlock','Username search across social networks'],
+['Maigret','Username','https://github.com/soxoj/maigret','Username dossier from public profiles'],
+['WhatsMyName','Username','https://whatsmyname.app/','Username enumeration web tool'],
+['OSINT Framework','Directory','https://osintframework.com/','Curated OSINT tool directory'],
+['SpiderFoot','Automation','https://github.com/smicallef/spiderfoot','OSINT automation platform'],
+['theHarvester','Email/Domain','https://github.com/laramies/theHarvester','Emails, subdomains, hosts from public sources'],
+['Amass','Domain','https://github.com/owasp-amass/amass','Subdomain / attack-surface discovery'],
+['Subfinder','Domain','https://github.com/projectdiscovery/subfinder','Passive subdomain enumeration'],
+['PhoneInfoga','Phone','https://github.com/sundowndev/phoneinfoga','Phone number OSINT framework'],
+['ExifTool','Metadata','https://exiftool.org/','File metadata reader'],
+['CyberChef','Data','https://gchq.github.io/CyberChef/','Encode/decode/analyse in browser'],
+['Nmap','Network','https://nmap.org/','Network discovery — own/allowed networks only'],
+['Wireshark','Network','https://www.wireshark.org/','Packet analyser — own traffic only'],
+['Recon-ng','Automation','https://github.com/lanmaster53/recon-ng','Web reconnaissance framework'],
+['Maltego CE','Graph','https://www.maltego.com/','Link analysis, community edition'],
+['crt.sh','Domain','https://crt.sh/','Certificate transparency search'],
+['Wayback Machine','Archive','https://web.archive.org/','Archived web pages'],
+['urlscan.io','URL','https://urlscan.io/','Public URL scan search'],
+['Shodan','IP','https://www.shodan.io/','Internet-connected device search'],
+['Have I Been Pwned','Breach','https://haveibeenpwned.com/','Breach exposure check'],
+['VirusTotal','Threat','https://www.virustotal.com/','File/URL reputation'],
+['IntelX','Search','https://intelx.io/','Public data search engine'],
+['Google Dorks GHDB','Search','https://www.exploit-db.com/google-hacking-database','Search query reference'],
+['TinEye','Image','https://tineye.com/','Reverse image search'],
+['Archive.today','Archive','https://archive.ph/','Web page archive'],
+['DNSDumpster','Domain','https://dnsdumpster.com/','DNS recon and mapping'],
+['GreyNoise','IP','https://viz.greynoise.io/','Internet scanner classification'],
+['AbuseIPDB','IP','https://www.abuseipdb.com/','IP abuse reports'],
+['SecurityTrails','Domain','https://securitytrails.com/','DNS history, free tier'],
+['Yandex Images','Image','https://yandex.com/images/','Reverse image search']];
+function renderCatalog(q=''){const g=$('#catGrid');if(!g)return;
+ const rows=CATALOG.filter(([n,c,,d])=>!q||(n+' '+c+' '+d).toLowerCase().includes(q.toLowerCase()));
+ g.innerHTML=rows.map(([n,c,u,d])=>`<div class="catCard"><div class="cat">${esc(c)}</div><b>${esc(n)}</b><p>${esc(d)}</p><a href="${esc(u)}" target="_blank" rel="noopener">Open ↗</a></div>`).join('')
+ ||'<div class="notice">No tool matched.</div>'}
+renderCatalog();
+$('#catSearch').addEventListener('input',e=>renderCatalog(e.target.value.trim()));
+/* extra tools */
+$('#b64e').onclick=()=>{$('#codecOut').innerHTML=kv({base64:btoa(unescape(encodeURIComponent($('#codecq').value)))});haptic()};
+$('#b64d').onclick=()=>{try{$('#codecOut').innerHTML=kv({decoded:decodeURIComponent(escape(atob($('#codecq').value.trim())))})}catch(e){$('#codecOut').textContent='Invalid Base64'}haptic()};
+$('#urle').onclick=()=>{$('#codecOut').innerHTML=kv({url_encoded:encodeURIComponent($('#codecq').value)});haptic()};
+$('#jwtBtn').onclick=()=>{try{const parts=$('#jwtq').value.trim().split('.');
+ const dec=x=>JSON.parse(decodeURIComponent(escape(atob(x.replace(/-/g,'+').replace(/_/g,'/')))));
+ $('#jwtOut').innerHTML='<b>Header</b><pre>'+esc(JSON.stringify(dec(parts[0]),null,2))+'</pre><b>Payload</b><pre>'+esc(JSON.stringify(dec(parts[1]),null,2))+'</pre><div class="notice">Signature not verified — decode only.</div>'}
+ catch(e){$('#jwtOut').textContent='Invalid JWT'}haptic()};
+$('#uuidBtn').onclick=()=>{const u=crypto.randomUUID?crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const r=Math.random()*16|0;return(c==='x'?r:(r&3|8)).toString(16)});
+ $('#uuidOut').innerHTML=kv({uuid:u});haptic()};
+$('#tsBtn').onclick=()=>{const v=$('#tsq').value.trim();let d;
+ if(/^\d+$/.test(v))d=new Date((+v<1e12?+v*1000:+v));else d=new Date(v);
+ $('#tsOut').innerHTML=isNaN(d)?'Invalid timestamp/date':kv({unix_seconds:Math.floor(d/1000),iso:d.toISOString(),local:d.toLocaleString()});haptic()};
+
 renderHistory();
 if(window.AndroidApp&&AndroidApp.isNative&&AndroidApp.isNative())document.body.classList.add('native-app');
 
