@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>SHADOW OSINT APP</title>
+<meta name="description" content="No-backend public-data OSINT checker: phone, email, username, IP, domain, URL and hash.">
+<meta name="theme-color" content="#0d1117">
+<style>
+:root{--bg:#0d1117;--card:#161b22;--accent:#00ff88;--accent2:#00d9ff;--muted:#9fb3c8;--border:#30363d}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:#e6edf3;font-family:Roboto,system-ui,-apple-system,'Segoe UI',sans-serif}
+#matrix{position:fixed;inset:0;opacity:.14;pointer-events:none;z-index:0}
+.appbar{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:12px;padding:14px 16px;background:rgba(13,17,23,.92);backdrop-filter:blur(12px);border-bottom:1px solid #00ff8833}
+.appbar .eye{width:40px;height:40px;border-radius:12px;background:radial-gradient(circle at 50% 50%,#00d9ff 0 18%,#0d1117 19% 34%,var(--accent) 35% 42%,#161b22 43%);border:1px solid var(--accent);box-shadow:0 0 16px #00ff8855;flex:none}
+.appbar h1{font-size:19px;margin:0;letter-spacing:2px;color:var(--accent)}
+.appbar h1 span{color:var(--accent2)}
+.appbar small{display:block;color:var(--muted);letter-spacing:.4px;font-weight:400;font-size:11px}
+.appbar .ver{margin-left:auto;color:var(--accent2);border:1px solid var(--accent2);border-radius:999px;padding:4px 10px;font-size:12px;font-weight:700}
+.wrap{position:relative;z-index:1;max-width:1180px;margin:auto;padding:16px 14px 110px}
+.tabpage{display:none;animation:pop .3s ease both}.tabpage.active{display:block}
+@keyframes pop{from{opacity:0;transform:translateY(10px)}to{opacity:1}}
+.panel{background:rgba(22,27,34,.9);border:1px solid #00ff8844;border-radius:20px;padding:18px;box-shadow:0 8px 28px #0008,0 0 24px #00ff8814;backdrop-filter:blur(8px);margin-bottom:16px}
+.panel h2{margin:0 0 12px;font-size:17px;color:#fff}
+.searchrow{display:flex;gap:10px;flex-wrap:wrap}
+input,select,textarea{flex:1;min-width:170px;background:#010409;color:var(--accent);border:1px solid #00d9ff66;border-radius:14px;padding:15px;font:inherit;font-size:16px;outline:none}
+input:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px #00ff8833}
+select{flex:0 1 190px;color:var(--accent2)}
+button{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#04140c;border:0;border-radius:14px;padding:14px 20px;font:inherit;font-weight:800;cursor:pointer;box-shadow:0 4px 14px #00ff8833}
+button.ghost{background:#161b22;color:var(--accent2);border:1px solid #00d9ff66;padding:9px 13px;font-size:13px;box-shadow:none}
+button:active{transform:scale(.97)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}
+.chip{border:1px solid var(--border);border-radius:999px;padding:7px 12px;color:var(--muted);font-size:12px;cursor:pointer;background:#0d1117}
+.chip:hover,.chip.sel{border-color:var(--accent);color:var(--accent)}
+#detected{margin-top:13px;color:var(--accent2);min-height:22px;font-weight:600}
+.scanbar{height:8px;background:#161b22;border-radius:99px;overflow:hidden;margin:16px 0;display:none}
+.scanbar i{display:block;height:100%;width:35%;background:linear-gradient(90deg,var(--accent),var(--accent2));animation:scan 1s infinite alternate ease-in-out}
+@keyframes scan{from{transform:translateX(-40%)}to{transform:translateX(240%)}}
+#terminal{background:#010409;border:1px solid #21262d;border-radius:12px;padding:12px;color:var(--accent);font-family:ui-monospace,monospace;font-size:12px;max-height:130px;overflow:auto;white-space:pre-wrap;display:none}
+.toolbar{display:flex;gap:9px;flex-wrap:wrap;margin:6px 0 14px;align-items:center}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:15px}
+.card{background:rgba(22,27,34,.95);border:1px solid var(--border);border-radius:18px;padding:16px;min-height:180px;animation:pop .35s ease both;box-shadow:0 6px 18px #0006}
+.card h3{margin:0 0 6px;color:#fff;font-size:16px}.desc{color:#8b949e;font-size:12px;margin-bottom:10px}
+.badge{display:inline-block;padding:4px 9px;border-radius:999px;font-size:11px;font-weight:800;letter-spacing:.5px}
+.SUCCESS{background:#00ff8822;color:#00ff88;border:1px solid #00ff88}
+.NOTFOUND{background:#f8514922;color:#ff7b72;border:1px solid #f85149}
+.CORSTIMEOUT,.ERROR{background:#d2992222;color:#e3b341;border:1px solid #d29922}
+.LINKCHECK{background:#bc8cff22;color:#bc8cff;border:1px solid #bc8cff}
+.LOADING{background:#00d9ff22;color:#00d9ff;border:1px solid #00d9ff;animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.45}}
+.summary{margin:11px 0;color:#c9d1d9;font-size:13px;line-height:1.55;word-break:break-word}
+.summary b{color:var(--accent2)}
+details{margin-top:9px}summary{cursor:pointer;color:var(--accent2);font-size:12px}
+pre{background:#010409;border-radius:10px;padding:11px;overflow:auto;max-height:280px;font-size:11px;color:#a5d6a7}
+.cardbtns{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.notice{color:#8b949e;font-size:12px;line-height:1.6;margin-top:14px}
+.bottomnav{position:fixed;left:0;right:0;bottom:0;z-index:60;display:flex;background:rgba(13,17,23,.96);backdrop-filter:blur(14px);border-top:1px solid #00ff8833;padding:8px 6px calc(8px + env(safe-area-inset-bottom))}
+.bottomnav button{flex:1;background:none;box-shadow:none;color:var(--muted);font-size:12px;padding:8px 2px;border-radius:14px;display:flex;flex-direction:column;align-items:center;gap:3px}
+.bottomnav button .ic{font-size:21px;line-height:1}
+.bottomnav button.active{color:var(--accent);background:#00ff8814}
+#fab{position:fixed;right:18px;bottom:96px;z-index:61;width:62px;height:62px;border-radius:50%;font-size:26px;padding:0;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 24px #00ff8855}
+#pull{position:fixed;top:64px;left:50%;transform:translate(-50%,-60px);z-index:55;background:#161b22;border:1px solid var(--accent);color:var(--accent);border-radius:999px;padding:8px 16px;font-size:13px;transition:transform .2s}
+.toolgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:15px}
+.toolout{margin-top:12px;color:#c9d1d9;font-size:13px;line-height:1.6;word-break:break-word}
+.toolout b{color:var(--accent2)}
+.row{display:flex;gap:9px;flex-wrap:wrap}.row>*{flex:1}
+.histitem{display:flex;align-items:center;gap:10px;padding:13px 4px;border-bottom:1px solid #21262d;cursor:pointer}
+.histitem .t{color:var(--accent2);font-size:11px;font-weight:800;text-transform:uppercase}
+.histitem small{margin-left:auto;color:#8b949e}
+.setrow{display:flex;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid #21262d}
+.setrow label{flex:1}.setrow small{display:block;color:#8b949e;margin-top:2px}
+.switch{position:relative;width:52px;height:30px;flex:none}
+.switch input{opacity:0;width:100%;height:100%;position:absolute;margin:0;cursor:pointer;z-index:2}
+.switch i{position:absolute;inset:0;background:#30363d;border-radius:99px;transition:.2s}
+.switch i:after{content:'';position:absolute;width:24px;height:24px;border-radius:50%;background:#fff;top:3px;left:3px;transition:.2s}
+.switch input:checked+i{background:var(--accent)}
+.switch input:checked+i:after{left:25px;background:#04140c}
+footer{text-align:center;color:#8b949e;padding:26px 10px 8px;font-size:13px}
+footer b{color:var(--accent);letter-spacing:1px}
+a{color:var(--accent2)}
+@media(max-width:560px){.grid,.toolgrid{grid-template-columns:1fr}.searchrow button{width:100%}}
+</style></head><body>
+<canvas id="matrix"></canvas>
+<div id="pull">↓ Release to refresh</div>
+<header class="appbar"><div class="eye"></div>
+<div><h1>SHADOW <span>OSINT</span><small>No backend · No login · No API key · Public data only</small></h1></div>
+<span class="ver">v2.0.0</span></header>
+
+<div class="wrap">
+<!-- SCAN -->
+<section class="tabpage active" id="tab-scan">
+<div class="panel">
+<div class="searchrow">
+<input id="q" placeholder="Phone / Email / Username / IP / Domain / URL / Hash…" autocomplete="off">
+<select id="type"><option value="auto">Auto Detect</option><option value="phone">Phone</option><option value="email">Email</option><option value="username">Username</option><option value="ip">IP Address</option><option value="domain">Domain</option><option value="url">URL</option><option value="hash">Hash (MD5/SHA1/SHA256)</option><option value="password">Password (HIBP range)</option></select>
+<button id="go">▶ SCAN</button>
+</div>
+<div class="chips">
+<span class="chip" data-ex="01712345678">017 phone</span><span class="chip" data-ex="octocat">username: octocat</span>
+<span class="chip" data-ex="8.8.8.8">IP: 8.8.8.8</span><span class="chip" data-ex="example.com">example.com</span>
+<span class="chip" data-ex="https://example.com">URL</span><span class="chip" data-ex="test@example.com">test@example.com</span>
+</div>
+<div id="detected"></div>
+<div class="scanbar" id="scanbar"><i></i></div>
+<div id="terminal"></div>
+<div class="notice">⚠ Authorized use only. Public APIs run in parallel from your phone/browser. No Truecaller login, paid keys, leaked databases or private personal data. CORS/TIMEOUT on one card never stops the others. LINK CHECK cards only open the public profile page — existence is not scraped or bypassed.</div>
+</div>
+<div class="toolbar">
+<button class="ghost" id="exportBtn">⬇ Export JSON</button>
+<button class="ghost" id="shareBtn">↗ Share Report</button>
+<span id="count" style="color:#8b949e"></span>
+</div>
+<main class="grid" id="grid"></main>
+</section>
+
+<!-- TOOLS -->
+<section class="tabpage" id="tab-tools">
+<div class="toolgrid">
+<div class="panel"><h2>🔢 IP Converter</h2><div class="row"><input id="ipconv" placeholder="192.168.1.1"><button id="ipconvBtn">Convert</button></div><div class="toolout" id="ipconvOut"></div></div>
+<div class="panel"><h2>🧮 CIDR Calculator</h2><div class="row"><input id="cidr" placeholder="192.168.1.0/24"><button id="cidrBtn">Calculate</button></div><div class="toolout" id="cidrOut"></div></div>
+<div class="panel"><h2>🌐 DNS Lookup</h2><div class="row"><input id="dnsq" placeholder="example.com"><select id="dnst" style="flex:0 1 110px"><option>A</option><option>AAAA</option><option>MX</option><option>TXT</option><option>NS</option><option>CNAME</option><option>SOA</option></select><button id="dnsBtn">Lookup</button></div><div class="toolout" id="dnsOut"></div></div>
+<div class="panel"><h2>🔌 Port Reference</h2><div class="row"><input id="portq" placeholder="443 or https"></div><div class="toolout" id="portOut"></div></div>
+<div class="panel"><h2>🛡 CVE Search (NVD)</h2><div class="row"><input id="cveq" placeholder="CVE-2024-… or keyword"><button id="cveBtn">Search</button></div><div class="toolout" id="cveOut"></div></div>
+<div class="panel"><h2>📡 MAC Vendor Lookup</h2><div class="row"><input id="macq" placeholder="AA:BB:CC:DD:EE:FF"><button id="macBtn">Lookup</button></div><div class="toolout" id="macOut"></div></div>
+<div class="panel"><h2>🧬 Hash Generator</h2><div class="row"><input id="hashq" placeholder="Text to hash"><button id="hashBtn">Hash</button></div><div class="toolout" id="hashOut"></div></div>
+<div class="panel"><h2>🔐 Password Strength</h2><div class="row"><input id="pwq" type="password" placeholder="Check locally only"><button id="pwBtn">Check</button></div><div class="toolout" id="pwOut"></div></div>
+</div>
+</section>
+
+<!-- HISTORY -->
+<section class="tabpage" id="tab-history">
+<div class="panel"><h2>🕘 Recent Searches</h2><div id="historyList"></div>
+<div class="toolbar" style="margin-top:14px"><button class="ghost" id="clearHist">🗑 Clear History</button></div></div>
+</section>
+
+<!-- SETTINGS -->
+<section class="tabpage" id="tab-settings">
+<div class="panel"><h2>⚙ Settings</h2>
+<div class="setrow"><label>Accent theme<small>Cyberpunk accent color</small></label>
+<select id="accentSel" style="flex:0 1 160px"><option value="#00ff88">Neon Green</option><option value="#00d9ff">Cyber Cyan</option><option value="#bc8cff">Violet</option><option value="#ff2e63">Horror Red</option><option value="#ffb300">Amber</option></select></div>
+<div class="setrow"><label>API timeout<small>Per-check timeout</small></label>
+<select id="timeoutSel" style="flex:0 1 160px"><option value="6000">6 seconds</option><option value="9000">9 seconds</option><option value="15000">15 seconds</option><option value="25000">25 seconds</option></select></div>
+<div class="setrow"><label>Haptics<small>Vibrate on scan / tap</small></label>
+<span class="switch"><input type="checkbox" id="hapticSw" checked><i></i></span></div>
+<div class="setrow"><label>Matrix background<small>Animated rain effect</small></label>
+<span class="switch"><input type="checkbox" id="matrixSw" checked><i></i></span></div>
+</div>
+<div class="panel"><h2>🧩 API Sources</h2><div id="apiToggles"></div></div>
+<div class="panel"><h2>ℹ About</h2>
+<div class="toolout"><b>SHADOW OSINT APP v2.0.0</b><br>No backend · No login · No API key<br>Public-data OSINT: phone, email, username, IP, domain, URL, hash.<br>
+Developer: <b>MEHEBUB HASAN SHIMUL</b> · CYBER TEAM HELP</div>
+<div class="toolbar" style="margin-top:14px"><button class="ghost" id="clearData">🗑 Clear All App Data</button></div>
+</div>
+</section>
+
+<footer>SHADOW OSINT APP · CYBER TEAM HELP<br>Developer: <b>MEHEBUB HASAN SHIMUL</b></footer>
+</div>
+
+<button id="fab" title="Scan">◎</button>
+<nav class="bottomnav">
+<button data-tab="scan" class="active"><span class="ic">◎</span>Scan</button>
+<button data-tab="tools"><span class="ic">🧰</span>Tools</button>
+<button data-tab="history"><span class="ic">🕘</span>History</button>
+<button data-tab="settings"><span class="ic">⚙</span>Settings</button>
+</nav>
+<script>
+const $=s=>document.querySelector(s),grid=$('#grid'),term=$('#terminal');
+let report=null,currentChecks=[];
+const settings=JSON.parse(localStorage.getItem('shadow_osint_settings')||'{}');
+settings.accent=settings.accent||'#00ff88';settings.timeout=settings.timeout||9000;
+settings.haptics=settings.haptics!==false;settings.matrix=settings.matrix!==false;
+settings.disabled=settings.disabled||[];
+function saveSettings(){localStorage.setItem('shadow_osint_settings',JSON.stringify(settings))}
+function haptic(ms=18){if(settings.haptics&&navigator.vibrate)navigator.vibrate(ms)}
+document.documentElement.style.setProperty('--accent',settings.accent);
+$('#accentSel').value=settings.accent;$('#timeoutSel').value=String(settings.timeout);
+$('#hapticSw').checked=settings.haptics;$('#matrixSw').checked=settings.matrix;
+$('#accentSel').onchange=e=>{settings.accent=e.target.value;document.documentElement.style.setProperty('--accent',settings.accent);saveSettings();haptic()};
+$('#timeoutSel').onchange=e=>{settings.timeout=+e.target.value;saveSettings()};
+$('#hapticSw').onchange=e=>{settings.haptics=e.target.checked;saveSettings();haptic(30)};
+$('#matrixSw').onchange=e=>{settings.matrix=e.target.checked;saveSettings();$('#matrix').style.display=settings.matrix?'':'none'};
+if(!settings.matrix)$('#matrix').style.display='none';
+/* matrix */
+(()=>{const c=$('#matrix'),x=c.getContext('2d');let w,h,cols,drops;
+const rs=()=>{w=c.width=innerWidth;h=c.height=innerHeight;cols=Math.floor(w/18);drops=Array(cols).fill(0)};rs();addEventListener('resize',rs);
+setInterval(()=>{if(!settings.matrix)return;x.fillStyle='rgba(13,17,23,.12)';x.fillRect(0,0,w,h);x.fillStyle=settings.accent;x.font='14px monospace';
+drops.forEach((y,i)=>{x.fillText('01<>/\\#$@'[Math.floor(Math.random()*9)],i*18,y*18);drops[i]=y*18>h&&Math.random()>.976?0:y+1})},55)})();
+/* tabs */
+function showTab(name){document.querySelectorAll('.tabpage').forEach(p=>p.classList.toggle('active',p.id==='tab-'+name));
+document.querySelectorAll('.bottomnav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===name));
+$('#fab').style.display=name==='scan'?'flex':'none';window.scrollTo({top:0,behavior:'smooth'});haptic(10)}
+document.querySelectorAll('.bottomnav button').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+$('#fab').onclick=()=>{showTab('scan');$('#q').focus();haptic(25)};
+/* pull to refresh */
+let touchY=null;
+addEventListener('touchstart',e=>{if(scrollY===0)touchY=e.touches[0].clientY},{passive:true});
+addEventListener('touchmove',e=>{if(touchY===null)return;const d=e.touches[0].clientY-touchY;
+$('#pull').style.transform=`translate(-50%,${Math.min(d-40,30)}px)`},{passive:true});
+addEventListener('touchend',e=>{if(touchY===null)return;const d=e.changedTouches[0].clientY-touchY;
+$('#pull').style.transform='translate(-50%,-60px)';touchY=null;
+if(d>110){haptic(35);if(report&&$('#q').value.trim())scan();else location.reload()}});
+
+function log(m){term.style.display='block';term.textContent+=`[${new Date().toLocaleTimeString()}] ${m}\n`;term.scrollTop=term.scrollHeight}
+function detect(v){v=v.trim();
+ if(/^https?:\/\/\S+$/i.test(v))return'url';
+ if(/^[a-f0-9]{32}$|^[a-f0-9]{40}$|^[a-f0-9]{64}$/i.test(v))return'hash';
+ if(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v))return'email';
+ if(/^(\d{1,3}\.){3}\d{1,3}$/.test(v)||/^[a-f0-9:]+:[a-f0-9:]+$/i.test(v))return'ip';
+ const d=v.replace(/[\s()-]/g,'');
+ if(/^\+?\d{7,15}$/.test(d)&&(/^(?:\+?880)?01[3-9]\d{8}$/.test(d)||v.startsWith('+')))return'phone';
+ if(/^(?=.{1,253}$)([a-z0-9-]+\.)+[a-z]{2,}$/i.test(v))return'domain';
+ return'username'}
+async function sha(algo,text){const b=await crypto.subtle.digest(algo,new TextEncoder().encode(text));
+ return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+function md5(s){function L(x,c){return(x<<c)|(x>>>32-c)}function A(x,y){const l=(x&65535)+(y&65535);return(((x>>16)+(y>>16)+(l>>16))<<16)|(l&65535)}
+function F(x,y,z){return(x&y)|(~x&z)}function G(x,y,z){return(x&z)|(y&~z)}function H(x,y,z){return x^y^z}function I(x,y,z){return y^(x|~z)}
+const K=[];for(let i=0;i<64;i++)K[i]=Math.floor(Math.abs(Math.sin(i+1))*4294967296);
+const S=[7,12,17,22,7,12,17,22,7,12,17,22,7,12,17,22,5,9,14,20,5,9,14,20,5,9,14,20,5,9,14,20,4,11,16,23,4,11,16,23,4,11,16,23,4,11,16,23,6,10,15,21,6,10,15,21,6,10,15,21,6,10,15,21];
+let bytes=[...new TextEncoder().encode(s)];const bitLen=bytes.length*8;bytes.push(128);
+while(bytes.length%64!==56)bytes.push(0);for(let i=0;i<8;i++)bytes.push((bitLen/Math.pow(2,8*i))&255);
+let a0=1732584193,b0=-271733879,c0=-1732584194,d0=271733878;
+for(let i=0;i<bytes.length;i+=64){const M=[];for(let j=0;j<16;j++)M[j]=bytes[i+j*4]|bytes[i+j*4+1]<<8|bytes[i+j*4+2]<<16|bytes[i+j*4+3]<<24;
+let A1=a0,B1=b0,C1=c0,D1=d0;for(let j=0;j<64;j++){let f,g;if(j<16){f=F(B1,C1,D1);g=j}else if(j<32){f=G(B1,C1,D1);g=(5*j+1)%16}
+else if(j<48){f=H(B1,C1,D1);g=(3*j+5)%16}else{f=I(B1,C1,D1);g=(7*j)%16}
+const tmp=D1;D1=C1;C1=B1;B1=A(B1,L(A(A(A1,f),A(K[j],M[g])),S[j]));A1=tmp}
+a0=A(a0,A1);b0=A(b0,B1);c0=A(c0,C1);d0=A(d0,D1)}
+return[a0,b0,c0,d0].map(n=>[0,8,16,24].map(sh=>((n>>sh)&255).toString(16).padStart(2,'0')).join('')).join('')}
+
+async function fetchJSON(url,opts={}){
+ const ctl=new AbortController();const t=setTimeout(()=>ctl.abort(),settings.timeout);
+ try{const r=await fetch(url,{...opts,signal:ctl.signal,headers:{Accept:'application/json',...(opts.headers||{})}});
+  const text=await r.text();let data;try{data=JSON.parse(text)}catch{data={raw:text.slice(0,4000)}}
+  if(r.status===404)return{status:'NOT FOUND',http:404,data};
+  if(!r.ok)return{status:'ERROR',http:r.status,data};
+  return{status:'SUCCESS',http:r.status,data};
+ }catch(e){return{status:'CORS/TIMEOUT',http:0,data:{error:String(e),note:'CORS blocked, network failed, or timed out.'}}}
+ finally{clearTimeout(t)}}
+const ok=(data,summary)=>({status:'SUCCESS',http:200,data,summary});
+const nf=(data,summary)=>({status:'NOT FOUND',http:404,data,summary});
+const link=(url,label)=>({status:'LINK CHECK',http:0,data:{url,note:'Open the public page to verify. No scraping/bypass.'},
+ summary:`<a href="${esc(url)}" target="_blank" rel="noopener">${esc(label||url)}</a>`});
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function kv(obj){return Object.entries(obj).filter(([,v])=>v!==undefined&&v!==null&&v!==''&&!(Array.isArray(v)&&!v.length))
+ .map(([k,v])=>`<b>${esc(k)}:</b> ${esc(Array.isArray(v)?v.slice(0,25).join(', '):typeof v==='object'?JSON.stringify(v):v)}`).join('<br>')}
+async function dns(name,type){const r=await fetchJSON(`https://dns.google/resolve?name=${encodeURIComponent(name)}&type=${type}`);
+ if(r.status==='SUCCESS'){const rec=(r.data.Answer||[]).map(a=>a.data);r.summary=rec.length?kv({records:rec}):'No '+type+' records.';
+  if(!rec.length)r.status='NOT FOUND'}return r}
+
+const DISPOSABLE=new Set('mailinator.com guerrillamail.com 10minutemail.com tempmail.com temp-mail.org yopmail.com throwawaymail.com getnada.com maildrop.cc sharklasers.com dispostable.com fakeinbox.com trashmail.com mohmal.com emailondeck.com minuteinbox.com tempinbox.com spamgourmet.com mytrashmail.com disposablemail.com'.split(' '));
+const PORTS={21:'FTP',22:'SSH',23:'Telnet',25:'SMTP',53:'DNS',80:'HTTP',110:'POP3',143:'IMAP',443:'HTTPS',445:'SMB',993:'IMAPS',995:'POP3S',3306:'MySQL',3389:'RDP',5432:'PostgreSQL',5900:'VNC',6379:'Redis',8080:'HTTP-Alt',8443:'HTTPS-Alt',27017:'MongoDB'};
+const BD_OP={'013':'Grameenphone','017':'Grameenphone','018':'Robi','016':'Airtel','019':'Banglalink','014':'Banglalink','015':'Teletalk'};
+const API_GROUPS={phone:'📱 Phone',email:'✉ Email & Breach',username:'👤 Username & Social',ip:'🌐 IP & Network',domain:'🌍 Domain & DNS',url:'🔗 URL',hash:'🧬 Hash & Threat',password:'🔐 Password'};
+
+function checksFor(type,v){
+ const enc=encodeURIComponent(v),C=[];
+ const add=(id,title,desc,run)=>{if(!settings.disabled.includes(type))C.push({id,title,desc,run})};
+ if(type==='phone'){
+  const d=v.replace(/[\s()-]/g,'');const local=d.startsWith('+880')?'0'+d.slice(4):d.startsWith('880')?'0'+d.slice(3):d;
+  const intl=local.startsWith('01')?'+880'+local.slice(1):d;
+  add('bd','🇧🇩 BD Operator Parser','Local Bangladesh prefix intelligence',async()=>{
+   const data={input:v,local,international:intl,operator:BD_OP[local.slice(0,3)]||'Unknown / non-BD',
+    validBD:/^01[3-9]\d{8}$/.test(local),note:'Operator by original prefix; MNP porting can change current operator.'};
+   return data.validBD?ok(data,kv(data)):nf(data,kv(data))});
+  add('validate','✔ Format Validator','E.164 / BD format check',async()=>{
+   const data={e164:/^\+[1-9]\d{6,14}$/.test(intl)?intl:'invalid',digits:intl.replace(/\D/g,'').length,
+    type:local.startsWith('01')?'BD mobile':'international'};
+   return data.e164!=='invalid'?ok(data,kv(data)):nf(data,kv(data))});
+  add('country','🌍 Country / Dial Code','Embedded open dial-code data',async()=>{
+   const DIAL={'880':'Bangladesh 🇧🇩','91':'India 🇮🇳','92':'Pakistan 🇵🇰','977':'Nepal 🇳🇵','94':'Sri Lanka 🇱🇰','60':'Malaysia 🇲🇾','65':'Singapore 🇸🇬','971':'UAE 🇦🇪','966':'Saudi Arabia 🇸🇦','974':'Qatar 🇶🇦','965':'Kuwait 🇰🇼','968':'Oman 🇴🇲','44':'United Kingdom 🇬🇧','1':'USA/Canada 🇺🇸','61':'Australia 🇦🇺','81':'Japan 🇯🇵','82':'South Korea 🇰🇷','86':'China 🇨🇳','49':'Germany 🇩🇪','33':'France 🇫🇷','39':'Italy 🇮🇹','34':'Spain 🇪🇸','7':'Russia/Kazakhstan','55':'Brazil 🇧🇷','62':'Indonesia 🇮🇩','66':'Thailand 🇹🇭','84':'Vietnam 🇻🇳','63':'Philippines 🇵🇭','90':'Türkiye 🇹🇷','20':'Egypt 🇪🇬','27':'South Africa 🇿🇦'};
+   let code='880';if(d.startsWith('+')){const rest=d.slice(1);code=['880','977','971','966','974','965','968'].find(c=>rest.startsWith(c))||rest.slice(0,2);if(!DIAL[code])code=rest.slice(0,1)}
+   const data={dial_code:'+'+code,country:(DIAL[code]||'Unknown (embedded list)')};
+   return DIAL[code]?ok(data,kv(data)):nf(data,kv(data))});
+  add('whatsapp','💬 WhatsApp Link','Open chat link (public)',async()=>link('https://wa.me/'+intl.replace(/\D/g,''),'Open WhatsApp chat'));
+  add('telegram','✈ Telegram Link','Open by number (public)',async()=>link('https://t.me/'+intl,'Open Telegram'));
+  add('truecaller','📞 Caller-ID Reference','No login / no unofficial lookup',async()=>ok(
+   {truecaller:'Not queried',reason:'Truecaller requires account login or unofficial access; this app never asks credentials.'},
+   'Truecaller login lookup intentionally <b>not performed</b>. Format + operator intelligence only.'));
+ }
+ if(type==='email'){
+  const domain=v.split('@')[1]?.toLowerCase();
+  add('xposed','🔓 XposedOrNot Breach Check','Known breach exposure',async()=>{const r=await fetchJSON('https://api.xposedornot.com/v1/check-email/'+enc);
+   if(r.status==='SUCCESS')r.summary=kv({breaches:r.data.breaches?.flat?.()||r.data.breaches||'See JSON'});return r});
+  add('xposeda','📊 XposedOrNot Analytics','Breach analytics',async()=>{const r=await fetchJSON('https://api.xposedornot.com/v1/breach-analytics?email='+enc);
+   if(r.status==='SUCCESS')r.summary='Analytics received — see JSON.';return r});
+  add('disify','✉ Disify Validation','Format / disposable / DNS signals',async()=>{const r=await fetchJSON('https://www.disify.com/api/email/'+enc);
+   if(r.status==='SUCCESS')r.summary=kv(r.data);return r});
+  add('gravatar','🖼 Gravatar Profile','MD5 public avatar profile',async()=>{const h=md5(v.trim().toLowerCase());
+   const r=await fetchJSON(`https://en.gravatar.com/${h}.json`);
+   if(r.status==='SUCCESS'){const e=r.data.entry?.[0]||{};r.summary=kv({name:e.displayName,username:e.preferredUsername,profile:e.profileUrl})+
+    `<br><img src="https://www.gravatar.com/avatar/${h}?s=90" style="border-radius:50%;margin-top:8px">`}return r});
+  add('hudson','🦠 Hudson Rock Cavalier','Infostealer exposure (public API)',async()=>{const r=await fetchJSON('https://cavalier.hudsonrock.com/api/json/v2/osint-tools/search-by-email?email='+enc);
+   if(r.status==='SUCCESS')r.summary=kv({stealers:r.data.stealers?.length??r.data.total??'See JSON',message:r.data.message});return r});
+  add('disposable','🗑 Disposable Domain Check','Client-side open blocklist sample',async()=>{
+   const hit=DISPOSABLE.has(domain);const data={domain,disposable:hit};
+   return hit?ok(data,kv(data)):nf(data,kv(data))});
+  add('mx','📬 Domain MX Records','Google DNS over HTTPS',()=>dns(domain,'MX'));
+  add('spf','🛡 SPF Record','TXT policy check',async()=>{const r=await dns(domain,'TXT');
+   if(r.status==='SUCCESS'){const spf=(r.data.Answer||[]).map(a=>a.data).filter(x=>x.includes('v=spf1'));
+    r.summary=spf.length?kv({spf}):'No SPF record.';if(!spf.length)r.status='NOT FOUND'}return r});
+  add('dmarc','🛡 DMARC Record','_dmarc TXT policy',()=>dns('_dmarc.'+domain,'TXT'));
+ }
+ if(type==='username'){
+  add('github','🐙 GitHub','Public profile API',async()=>{const r=await fetchJSON('https://api.github.com/users/'+enc);
+   if(r.status==='SUCCESS')r.summary=kv({name:r.data.name,login:r.data.login,public_repos:r.data.public_repos,followers:r.data.followers,created:r.data.created_at,url:r.data.html_url});return r});
+  add('gitlab','🦊 GitLab','Public users API',async()=>{const r=await fetchJSON('https://gitlab.com/api/v4/users?username='+enc);
+   if(r.status==='SUCCESS'&&!r.data.length)return nf(r.data,'No GitLab user found.');
+   if(r.status==='SUCCESS')r.summary=kv({name:r.data[0].name,username:r.data[0].username,url:r.data[0].web_url});return r});
+  add('devto','👩‍💻 Dev.to','Public user API',async()=>{const r=await fetchJSON('https://dev.to/api/users/by_username?url='+enc);
+   if(r.status==='SUCCESS')r.summary=kv({name:r.data.name,username:r.data.username,joined:r.data.joined_at});return r});
+  add('hn','📰 Hacker News','Firebase public API',async()=>{const r=await fetchJSON(`https://hacker-news.firebaseio.com/v0/user/${enc}.json`);
+   if(r.status==='SUCCESS'&&!r.data)return nf(r.data,'No Hacker News user found.');
+   if(r.status==='SUCCESS')r.summary=kv({id:r.data.id,karma:r.data.karma});return r});
+  add('reddit','🤖 Reddit','Public about.json (often CORS-blocked)',async()=>{const r=await fetchJSON(`https://www.reddit.com/user/${enc}/about.json`);
+   if(r.status==='SUCCESS')r.summary=kv({name:r.data.data?.name,karma:r.data.data?.total_karma});return r});
+  add('keybase','🔑 Keybase','Public identity API',async()=>{const r=await fetchJSON('https://keybase.io/_/api/1.0/user/lookup.json?username='+enc);
+   if(r.status==='SUCCESS'){const u=r.data.them?.[0];if(!u)return nf(r.data,'No Keybase user.');
+    r.summary=kv({username:u.basics?.username,name:u.profile?.full_name,location:u.profile?.location})}return r});
+  add('npm','📦 npm Maintainer','Public registry search',async()=>{const r=await fetchJSON('https://registry.npmjs.org/-/v1/search?text=maintainer:'+enc+'&size=5');
+   if(r.status==='SUCCESS'){if(!r.data.total)return nf(r.data,'No npm packages for maintainer.');
+    r.summary=kv({packages:r.data.total,top:r.data.objects.map(o=>o.package.name)})}return r});
+  add('docker','🐳 Docker Hub','Public user API',async()=>{const r=await fetchJSON('https://hub.docker.com/v2/users/'+enc+'/');
+   if(r.status==='SUCCESS')r.summary=kv({username:r.data.username,full_name:r.data.full_name,location:r.data.location,date_joined:r.data.date_joined});return r});
+  add('telegram','✈ Telegram Profile','Public link check',async()=>link('https://t.me/'+enc,'Open t.me/'+v));
+  add('instagram','📸 Instagram Profile','Public link check',async()=>link('https://www.instagram.com/'+enc+'/','Open Instagram profile'));
+  add('tiktok','🎵 TikTok Profile','Public link check',async()=>link('https://www.tiktok.com/@'+enc,'Open TikTok profile'));
+  add('x','𝕏 X Profile','Public link check',async()=>link('https://x.com/'+enc,'Open X profile'));
+ }
+ if(type==='ip'){
+  add('ipapi','🌍 ip-api.com','Geo / ISP / proxy signals',async()=>{const r=await fetchJSON('https://ip-api.com/json/'+enc+'?fields=status,country,city,isp,org,as,proxy,hosting,mobile,timezone');
+   if(r.status==='SUCCESS')r.summary=kv(r.data);return r});
+  add('ipwho','🌐 IPWhois','Geo / ISP / ASN',async()=>{const r=await fetchJSON('https://ipwho.is/'+enc);
+   if(r.status==='SUCCESS')r.summary=kv({country:r.data.country,city:r.data.city,isp:r.data.connection?.isp,org:r.data.connection?.org,asn:r.data.connection?.asn,timezone:r.data.timezone?.id});return r});
+  add('shodan','🛰 Shodan InternetDB','Open ports / hostnames / vulns',async()=>{const r=await fetchJSON('https://internetdb.shodan.io/'+enc);
+   if(r.status==='SUCCESS')r.summary=kv({ports:(r.data.ports||[]).map(p=>p+(PORTS[p]?' ('+PORTS[p]+')':'')),hostnames:r.data.hostnames,cpes:r.data.cpes,vulns:r.data.vulns,tags:r.data.tags});return r});
+  add('greynoise','🌫 GreyNoise Community','Internet scanner classification',async()=>{const r=await fetchJSON('https://api.greynoise.io/v3/community/'+enc);
+   if(r.status==='SUCCESS')r.summary=kv({classification:r.data.classification,name:r.data.name,noise:r.data.noise,riot:r.data.riot,last_seen:r.data.last_seen});return r});
+  add('ripe','📡 RIPEstat Network Info','ASN / prefix',async()=>{const r=await fetchJSON('https://stat.ripe.net/data/network-info/data.json?resource='+enc);
+   if(r.status==='SUCCESS')r.summary=kv({asns:r.data.data?.asns,prefix:r.data.data?.prefix});return r});
+  add('bgpkit','🧭 BGPKIT Routing','BGP routing search',async()=>{const r=await fetchJSON('https://api.bgpkit.com/v4/routing/search?query='+enc);
+   if(r.status==='SUCCESS')r.summary='Routing data received — see JSON.';return r});
+  add('ptr','↩ Reverse DNS (PTR)','Google DoH',async()=>{
+   if(!/^(\d{1,3}\.){3}\d{1,3}$/.test(v))return nf({},'PTR only for IPv4 here.');
+   return dns(v.split('.').reverse().join('.')+'.in-addr.arpa','PTR')});
+  add('otx','👽 AlienVault OTX','General reputation (no key attempt)',async()=>{const r=await fetchJSON('https://otx.alienvault.com/api/v1/indicators/IPv4/'+enc+'/general');
+   if(r.status==='SUCCESS')r.summary=kv({pulse_count:r.data.pulse_info?.count,country:r.data.country_name,asn:r.data.asn});return r});
+ }
+ if(type==='domain'){
+  for(const t of['A','AAAA','MX','TXT','NS','CNAME'])add('dns'+t,'🌐 DNS '+t+' Records','Google DNS over HTTPS',()=>dns(v,t));
+  add('rdap','📋 RDAP / WHOIS','Modern domain registration data',async()=>{const r=await fetchJSON('https://rdap.org/domain/'+enc);
+   if(r.status==='SUCCESS')r.summary=kv({domain:r.data.ldhName,status:r.data.status,events:(r.data.events||[]).map(e=>e.eventAction+': '+e.eventDate),nameservers:(r.data.nameservers||[]).map(n=>n.ldhName)});return r});
+  add('crtsh','🔐 crt.sh Certificates','Subdomains from CT logs',async()=>{const r=await fetchJSON('https://crt.sh/?q=%25.'+enc+'&output=json');
+   if(r.status==='SUCCESS'&&Array.isArray(r.data)){const subs=[...new Set(r.data.flatMap(x=>(x.name_value||'').split('\n')))].slice(0,40);
+    r.summary=kv({certificates:r.data.length,subdomains:subs})}return r});
+  add('wayback','🕰 Wayback Machine','Archive availability',async()=>{const r=await fetchJSON('https://archive.org/wayback/available?url='+enc);
+   if(r.status==='SUCCESS'){const s=r.data.archived_snapshots?.closest;r.summary=s?kv({snapshot:s.timestamp,url:s.url}):'No archived snapshot.'}return r});
+  add('cdx','🗄 Wayback CDX Index','Archived URL index',async()=>{const r=await fetchJSON('https://web.archive.org/cdx/search/cdx?url='+enc+'&output=json&limit=10&fl=timestamp,original,statuscode');
+   if(r.status==='SUCCESS')r.summary=Array.isArray(r.data)&&r.data.length>1?kv({snapshots:r.data.slice(1).map(x=>x[0]+' '+x[1])}):'No CDX rows.';return r});
+  add('commoncrawl','🕸 Common Crawl Index','Public web index',async()=>{const r=await fetchJSON('https://index.commoncrawl.org/CC-MAIN-2024-10-index?url='+enc+'&output=json');
+   if(r.status==='SUCCESS')r.summary='Index data received — see JSON.';return r});
+  add('urlscan','🔍 urlscan.io Search','Public scan search',async()=>{const r=await fetchJSON('https://urlscan.io/api/v1/search/?q=domain:'+enc);
+   if(r.status==='SUCCESS')r.summary=kv({total:r.data.total,results:(r.data.results||[]).slice(0,5).map(x=>x.page?.url)});return r});
+ }
+ if(type==='url'){
+  let host='';try{host=new URL(v).hostname}catch{}
+  add('wayback','🕰 Wayback Machine','Archive availability',async()=>{const r=await fetchJSON('https://archive.org/wayback/available?url='+enc);
+   if(r.status==='SUCCESS'){const s=r.data.archived_snapshots?.closest;r.summary=s?kv({snapshot:s.timestamp,url:s.url}):'No archived snapshot.'}return r});
+  add('urlscan','🔍 urlscan.io Search','Public scan search',async()=>{const r=await fetchJSON('https://urlscan.io/api/v1/search/?q=page.url:'+enc);
+   if(r.status==='SUCCESS')r.summary=kv({total:r.data.total,results:(r.data.results||[]).slice(0,5).map(x=>x.page?.url)});return r});
+  add('dns','🌐 Host DNS A','Google DNS over HTTPS',()=>dns(host,'A'));
+  add('headers','📡 Fetch / Headers','Direct fetch (CORS may block)',async()=>{
+   const ctl=new AbortController();const t=setTimeout(()=>ctl.abort(),settings.timeout);
+   try{const r=await fetch(v,{signal:ctl.signal,redirect:'follow'});
+    return ok({status:r.status,final_url:r.url,type:r.headers.get('content-type')},kv({status:r.status,final_url:r.url,content_type:r.headers.get('content-type')}))}
+   catch(e){return{status:'CORS/TIMEOUT',http:0,data:{error:String(e),note:'Browser CORS or network blocked direct fetch.'}}}
+   finally{clearTimeout(t)}});
+  add('safebrowsing','🛡 Google Safe Browsing','Transparency report link',async()=>link('https://transparencyreport.google.com/safe-browsing/search?url='+enc,'Open Safe Browsing report'));
+  add('vt','🦠 VirusTotal URL','Public report link (no key)',async()=>link('https://www.virustotal.com/gui/search/'+enc,'Open VirusTotal search'));
+ }
+ if(type==='hash'){
+  const algo=v.length===32?'MD5':v.length===40?'SHA-1':'SHA-256';
+  add('circl','🧬 CIRCL Hashlookup','Known-file lookup',async()=>{const r=await fetchJSON('https://hashlookup.circl.lu/lookup/'+algo.toLowerCase().replace('-','')+'/'+enc.toLowerCase());
+   if(r.status==='SUCCESS')r.summary=kv({file:r.data.FileName,source:r.data.source,trust:r.data['hashlookup:trust']});return r});
+  add('localhash','🔎 Hash Format','Local analysis',async()=>ok({algorithm:algo,length:v.length,hex:/^[a-f0-9]+$/i.test(v)},'Detected <b>'+algo+'</b> ('+v.length+' hex chars).'));
+  add('vt','🦠 VirusTotal File','Public report link (no key)',async()=>link('https://www.virustotal.com/gui/file/'+enc.toLowerCase(),'Open VirusTotal file report'));
+  add('malwarebazaar','☣ MalwareBazaar','Public sample search link',async()=>link('https://bazaar.abuse.ch/browse.php?search=sha256%3A'+enc.toLowerCase(),'Open MalwareBazaar search'));
+ }
+ if(type==='password'){
+  add('hibp','🔐 HIBP Pwned Passwords','k-anonymity range API — password never sent',async()=>{
+   const h=(await sha('SHA-1',v)).toUpperCase(),prefix=h.slice(0,5),suffix=h.slice(5);
+   const ctl=new AbortController();const t=setTimeout(()=>ctl.abort(),settings.timeout);
+   try{const r=await fetch('https://api.pwnedpasswords.com/range/'+prefix,{signal:ctl.signal});
+    const text=await r.text();const line=text.split('\n').find(l=>l.startsWith(suffix));
+    const count=line?Number(line.split(':')[1]):0;
+    const data={sha1_prefix_sent:prefix,pwned_count:count,note:'Only first 5 SHA-1 chars were sent.'};
+    return count?ok(data,`⚠ Found in breaches <b>${count.toLocaleString()}</b> times. Change it.`):nf(data,'Not found in HIBP range data.');
+   }catch(e){return{status:'CORS/TIMEOUT',http:0,data:{error:String(e)}}}
+   finally{clearTimeout(t)}});
+ }
+ return C}
+
+function badgeClass(s){return s.replace(/[^A-Z]/g,'')}
+function renderCard(check){
+ const el=document.createElement('article');el.className='card';
+ el.innerHTML=`<h3>${check.title}</h3><div class="desc">${check.desc}</div>
+ <span class="badge LOADING">◌ LOADING…</span><div class="summary">Scanning in background…</div>`;
+ grid.appendChild(el);return el}
+async function runCheck(check,el){
+ el.innerHTML=`<h3>${check.title}</h3><div class="desc">${check.desc}</div>
+ <span class="badge LOADING">◌ LOADING…</span><div class="summary">Scanning in background…</div>`;
+ log('→ '+check.title);
+ let r;try{r=await check.run()}catch(e){r={status:'ERROR',http:0,data:{error:String(e)}}}
+ const result={id:check.id,title:check.title,status:r.status,http:r.http||0,data:r.data};
+ if(report)report.results=report.results.filter(x=>x.id!==check.id).concat(result);
+ el.innerHTML=`<h3>${check.title}</h3><div class="desc">${check.desc}</div>
+ <span class="badge ${badgeClass(r.status)}">${esc(r.status)}${r.http?' · HTTP '+r.http:''}</span>
+ <div class="summary">${r.summary||esc(r.status==='SUCCESS'?'Data received — see JSON.':r.status==='NOT FOUND'?'Not found in this source.':'Source blocked or timed out (CORS/TIMEOUT). Other checks continue.')}</div>
+ <details><summary>Raw JSON</summary><pre>${esc(JSON.stringify(r.data,null,2))}</pre></details>
+ <div class="cardbtns"><button class="ghost copy">Copy JSON</button><button class="ghost retry">↻ Retry</button></div>`;
+ el.querySelector('.copy').onclick=async()=>{await navigator.clipboard.writeText(JSON.stringify(result,null,2));el.querySelector('.copy').textContent='✓ Copied';haptic()};
+ el.querySelector('.retry').onclick=()=>{haptic();runCheck(check,el)};
+ log('✓ '+check.title+' → '+r.status);return result}
+
+async function scan(){
+ const v=$('#q').value.trim();if(!v){alert('Enter phone, email, username, IP, domain, URL or hash');return}
+ haptic(30);
+ const type=$('#type').value==='auto'?detect(v):$('#type').value;
+ $('#detected').innerHTML=`Detected type: <b>${esc(type.toUpperCase())}</b> · Query: ${esc(type==='password'?'••••••••':v)}`;
+ grid.innerHTML='';term.textContent='';$('#scanbar').style.display='block';
+ report={app:'SHADOW OSINT APP',version:'2.0.0',developer:'MEHEBUB HASAN SHIMUL',query:type==='password'?'(hidden)':v,type,time:new Date().toISOString(),results:[]};
+ currentChecks=checksFor(type,v);
+ if(!currentChecks.length){$('#scanbar').style.display='none';$('#count').textContent='This API group is disabled in Settings.';return}
+ $('#count').textContent=currentChecks.length+' checks running in parallel…';
+ log(`SHADOW OSINT scan: ${type} (${currentChecks.length} parallel checks)`);
+ const cards=currentChecks.map(renderCard);
+ await Promise.allSettled(currentChecks.map((c,i)=>runCheck(c,cards[i])));
+ $('#scanbar').style.display='none';haptic(45);
+ $('#count').textContent=`Done: ${report.results.filter(r=>r.status==='SUCCESS').length} success / ${report.results.length} checks`;
+ log('Scan complete.');saveHistory(v,type)}
+function saveHistory(v,type){if(type==='password')return;
+ let h=JSON.parse(localStorage.getItem('shadow_osint_history')||'[]');
+ h=[{v,type,t:Date.now()},...h.filter(x=>x.v!==v)].slice(0,30);
+ localStorage.setItem('shadow_osint_history',JSON.stringify(h));renderHistory()}
+function renderHistory(){const h=JSON.parse(localStorage.getItem('shadow_osint_history')||'[]');
+ $('#historyList').innerHTML=h.length?h.map(x=>`<div class="histitem" data-v="${esc(x.v)}"><span class="t">${esc(x.type)}</span><span>${esc(x.v)}</span><small>${new Date(x.t).toLocaleDateString()}</small></div>`).join('')
+ :'<div class="notice">No searches yet. Run a scan first.</div>';
+ document.querySelectorAll('.histitem').forEach(c=>c.onclick=()=>{$('#q').value=c.dataset.v;showTab('scan');scan()})}
+$('#go').onclick=scan;
+$('#q').addEventListener('keydown',e=>{if(e.key==='Enter')scan()});
+$('#q').addEventListener('input',e=>{const v=e.target.value.trim();
+ $('#detected').textContent=v?('Auto-detect: '+detect(v).toUpperCase()):''});
+document.querySelectorAll('[data-ex]').forEach(c=>c.onclick=()=>{$('#q').value=c.dataset.ex;scan()});
+$('#exportBtn').onclick=()=>{if(!report)return alert('Run a scan first');haptic();
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:'application/json'}));
+ a.download='shadow-osint-report.json';a.click()};
+$('#shareBtn').onclick=async()=>{if(!report)return alert('Run a scan first');
+ const text=`SHADOW OSINT REPORT\n${report.type}: ${report.query}\n`+report.results.map(r=>`${r.title}: ${r.status}`).join('\n')+'\nDeveloper: MEHEBUB HASAN SHIMUL';
+ if(navigator.share)await navigator.share({title:'SHADOW OSINT Report',text});
+ else{await navigator.clipboard.writeText(text);alert('Report copied')}};
+$('#clearHist').onclick=()=>{localStorage.removeItem('shadow_osint_history');renderHistory();haptic()};
+$('#clearData').onclick=()=>{if(confirm('Clear history and settings?')){localStorage.clear();location.reload()}};
+$('#apiToggles').innerHTML=Object.entries(API_GROUPS).map(([k,label])=>
+ `<div class="setrow"><label>${label}<small>${settings.disabled.includes(k)?'Disabled':'Enabled'}</small></label>
+ <span class="switch"><input type="checkbox" data-api="${k}" ${settings.disabled.includes(k)?'':'checked'}><i></i></span></div>`).join('');
+document.querySelectorAll('[data-api]').forEach(sw=>sw.onchange=()=>{
+ const k=sw.dataset.api;
+ settings.disabled=sw.checked?settings.disabled.filter(x=>x!==k):[...new Set([...settings.disabled,k])];
+ saveSettings();haptic();sw.closest('.setrow').querySelector('small').textContent=sw.checked?'Enabled':'Disabled'});
+renderHistory();
+
+/* TOOLS */
+const ipToInt=ip=>ip.split('.').reduce((a,o)=>(a<<8)+ +o,0)>>>0;
+const intToIp=n=>[24,16,8,0].map(s=>(n>>>s)&255).join('.');
+$('#ipconvBtn').onclick=()=>{const ip=$('#ipconv').value.trim();
+ if(!/^(\d{1,3}\.){3}\d{1,3}$/.test(ip)){$('#ipconvOut').textContent='Invalid IPv4';return}
+ const n=ipToInt(ip);$('#ipconvOut').innerHTML=kv({decimal:n,hex:'0x'+n.toString(16).toUpperCase(),
+ binary:ip.split('.').map(o=>(+o).toString(2).padStart(8,'0')).join('.'),reverse:ip.split('.').reverse().join('.')+'.in-addr.arpa'});haptic()};
+$('#cidrBtn').onclick=()=>{const m=$('#cidr').value.trim().match(/^(\d{1,3}(?:\.\d{1,3}){3})\/(\d{1,2})$/);
+ if(!m||+m[2]>32){$('#cidrOut').textContent='Use format 192.168.1.0/24';return}
+ const bits=+m[2],mask=bits===0?0:(0xFFFFFFFF<<(32-bits))>>>0,net=(ipToInt(m[1])&mask)>>>0,bcast=(net|(~mask>>>0))>>>0;
+ const hosts=bits>=31?Math.pow(2,32-bits):Math.pow(2,32-bits)-2;
+ $('#cidrOut').innerHTML=kv({network:intToIp(net),broadcast:intToIp(bcast),netmask:intToIp(mask),
+ first_host:bits>=31?intToIp(net):intToIp(net+1),last_host:bits>=31?intToIp(bcast):intToIp(bcast-1),usable_hosts:hosts});haptic()};
+$('#dnsBtn').onclick=async()=>{$('#dnsOut').textContent='Looking up…';
+ const r=await dns($('#dnsq').value.trim(),$('#dnst').value);
+ $('#dnsOut').innerHTML=`<span class="badge ${badgeClass(r.status)}">${r.status}</span><br>`+(r.summary||'');haptic()};
+function renderPorts(q=''){const rows=Object.entries(PORTS).filter(([p,n])=>!q||p.includes(q)||n.toLowerCase().includes(q.toLowerCase()));
+ $('#portOut').innerHTML=rows.map(([p,n])=>`<b>${p}</b> ${n}`).join(' · ')||'No match'}
+$('#portq').addEventListener('input',e=>renderPorts(e.target.value.trim()));renderPorts();
+$('#cveBtn').onclick=async()=>{const q=$('#cveq').value.trim();if(!q)return;$('#cveOut').textContent='Searching NVD…';
+ const isId=/^CVE-\d{4}-\d+$/i.test(q);
+ const r=await fetchJSON('https://services.nvd.nist.gov/rest/json/cves/2.0?'+(isId?'cveId='+encodeURIComponent(q.toUpperCase()):'keywordSearch='+encodeURIComponent(q)+'&resultsPerPage=5'));
+ if(r.status!=='SUCCESS'){$('#cveOut').innerHTML=`<span class="badge ${badgeClass(r.status)}">${r.status}</span> NVD blocked/timed out or not found.`;return}
+ const vulns=r.data.vulnerabilities||[];
+ $('#cveOut').innerHTML=vulns.length?vulns.map(x=>{const c=x.cve;const score=c.metrics?.cvssMetricV31?.[0]?.cvssData?.baseScore||c.metrics?.cvssMetricV2?.[0]?.cvssData?.baseScore||'';
+  return `<b>${esc(c.id)}</b> ${score?'· CVSS '+score:''}<br>${esc((c.descriptions?.[0]?.value||'').slice(0,220))}`}).join('<hr style="border-color:#21262d">'):'No CVE found.';haptic()};
+$('#macBtn').onclick=async()=>{const mac=$('#macq').value.trim();if(!mac)return;$('#macOut').textContent='Looking up…';
+ const ctl=new AbortController();const t=setTimeout(()=>ctl.abort(),settings.timeout);
+ try{const r=await fetch('https://api.macvendors.com/'+encodeURIComponent(mac),{signal:ctl.signal});
+  const text=await r.text();
+  $('#macOut').innerHTML=r.ok?kv({mac,vendor:text}):`<span class="badge NOTFOUND">NOT FOUND</span> ${esc(text.slice(0,120))}`}
+ catch(e){$('#macOut').innerHTML='<span class="badge CORSTIMEOUT">CORS/TIMEOUT</span> Vendor API blocked or timed out.'}
+ finally{clearTimeout(t)}haptic()};
+$('#hashBtn').onclick=async()=>{const v=$('#hashq').value;if(!v)return;
+ $('#hashOut').innerHTML=kv({MD5:md5(v),'SHA-1':await sha('SHA-1',v),'SHA-256':await sha('SHA-256',v)});haptic()};
+$('#pwBtn').onclick=()=>{const v=$('#pwq').value;let score=0;
+ if(v.length>=8)score++;if(v.length>=12)score++;if(/[a-z]/.test(v)&&/[A-Z]/.test(v))score++;
+ if(/\d/.test(v))score++;if(/[^A-Za-z0-9]/.test(v))score++;
+ const label=['Very weak','Weak','Fair','Good','Strong','Excellent'][score];
+ $('#pwOut').innerHTML=kv({length:v.length,strength:label,note:'Checked locally, never sent. Use Scan > Password for HIBP breach check.'});haptic()};
+</script></body></html>
