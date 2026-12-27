@@ -146,7 +146,7 @@ a{color:var(--accent2)}
 <div class="panel"><h2>🧩 API Sources</h2><div id="apiToggles"></div></div>
 <div class="panel"><h2>ℹ About</h2>
 <div class="toolout"><b>SHADOW OSINT APP v2.0.0</b><br>No backend · No login · No API key<br>Public-data OSINT: phone, email, username, IP, domain, URL, hash.<br>
-Developer: <b>MEHEBUB HASAN SHIMUL</b> · CYBER TEAM HELP</div>
+Developer: <b>MEHEBUB HASAN SHIMUL</b> · CYBER TEAM HELP<br><br>Phone intelligence sources: google/libphonenumber concepts & metadata structure (Apache-2.0, github.com/google/libphonenumber), embedded BD operator/MCC-MNC prefix table, embedded dial-code/timezone table. Carrier = original prefix assignment; MNP porting can change current operator. No Truecaller/credential lookup, no personal name/address data.</div>
 <div class="toolbar" style="margin-top:14px"><button class="ghost" id="clearData">🗑 Clear All App Data</button></div>
 </div>
 </section>
@@ -268,6 +268,37 @@ function checksFor(type,v){
    let code='880';if(d.startsWith('+')){const rest=d.slice(1);code=['880','977','971','966','974','965','968'].find(c=>rest.startsWith(c))||rest.slice(0,2);if(!DIAL[code])code=rest.slice(0,1)}
    const data={dial_code:'+'+code,country:(DIAL[code]||'Unknown (embedded list)')};
    return DIAL[code]?ok(data,kv(data)):nf(data,kv(data))});
+
+  add('libphone','📚 libphonenumber Analysis','Offline metadata-style parse (Apache-2.0 concepts)',async()=>{
+   const COUNTRY={'880':['Bangladesh','BD','Asia/Dhaka','BDT','Dhaka'],'91':['India','IN','Asia/Kolkata','INR','New Delhi'],'92':['Pakistan','PK','Asia/Karachi','PKR','Islamabad'],'977':['Nepal','NP','Asia/Kathmandu','NPR','Kathmandu'],'94':['Sri Lanka','LK','Asia/Colombo','LKR','Colombo'],'60':['Malaysia','MY','Asia/Kuala_Lumpur','MYR','Kuala Lumpur'],'65':['Singapore','SG','Asia/Singapore','SGD','Singapore'],'971':['UAE','AE','Asia/Dubai','AED','Abu Dhabi'],'966':['Saudi Arabia','SA','Asia/Riyadh','SAR','Riyadh'],'974':['Qatar','QA','Asia/Qatar','QAR','Doha'],'44':['United Kingdom','GB','Europe/London','GBP','London'],'1':['USA/Canada','US','America/New_York','USD','Washington'],'61':['Australia','AU','Australia/Sydney','AUD','Canberra'],'81':['Japan','JP','Asia/Tokyo','JPY','Tokyo'],'86':['China','CN','Asia/Shanghai','CNY','Beijing']};
+   const digits=intl.replace(/\D/g,'');
+   const code=Object.keys(COUNTRY).sort((a,b)=>b.length-a.length).find(c=>digits.startsWith(c))||'880';
+   const c=COUNTRY[code]||['Unknown','??','Etc/Unknown','',''];
+   const national=digits.slice(code.length);
+   const isBD=code==='880';
+   const type=isBD&&/^1[3-9]\d{8}$/.test(national)?'MOBILE':national.startsWith('800')||national.startsWith('1800')?'TOLL_FREE':national.startsWith('900')?'PREMIUM_RATE':'UNKNOWN / FIXED_OR_MOBILE';
+   const possible=national.length>=6&&national.length<=12;
+   const valid=isBD?/^1[3-9]\d{8}$/.test(national):possible;
+   const grouped=isBD?local.replace(/(\d{5})(\d{6})/,'$1-$2'):national.replace(/(\d{3})(?=\d)/g,'$1 ');
+   const data={country:c[0],region_code:c[1],calling_code:'+'+code,national_number:national,
+    e164:intl,international_format:'+'+code+' '+grouped.replace(/^0/,''),national_format:grouped,
+    number_type:type,possible,valid,timezone:c[2],currency:c[3],capital:c[4],
+    source:'Embedded metadata inspired by google/libphonenumber (Apache-2.0); not a live carrier lookup'};
+   return valid?ok(data,kv(data)):nf(data,kv(data))});
+  add('carrier','📶 Carrier / MNC Intelligence','Original prefix assignment (MNP can change)',async()=>{
+   const MNC={'013':['Grameenphone','470-01'],'017':['Grameenphone','470-01'],'018':['Robi','470-02'],'016':['Airtel (Robi)','470-02'],'019':['Banglalink','470-03'],'014':['Banglalink','470-03'],'015':['Teletalk','470-04']};
+   const m=MNC[local.slice(0,3)];
+   const data=m?{carrier:m[0],mcc_mnc:m[1],country:'Bangladesh',network:'GSM / LTE / 5G (operator dependent)',
+    note:'Original carrier by prefix. Ported (MNP) numbers may now be on another operator — offline data cannot know current carrier.'}
+    :{carrier:'Unknown from embedded prefix table',note:'Non-BD or unlisted prefix.'};
+   return m?ok(data,kv(data)):nf(data,kv(data))});
+  add('tz','🕐 Timezone / Region','Offline timezone mapping',async()=>{
+   const isBD=local.startsWith('01');
+   const now=new Date();
+   const data=isBD?{timezone:'Asia/Dhaka',utc_offset:'UTC+06:00',region:'Bangladesh (whole country, mobile numbers have no city)',
+     local_time_there:now.toLocaleString('en-GB',{timeZone:'Asia/Dhaka'})}
+    :{timezone:'See libphonenumber card',note:'Timezone by calling code.'};
+   return ok(data,kv(data))});
   add('whatsapp','💬 WhatsApp Link','Open chat link (public)',async()=>link('https://wa.me/'+intl.replace(/\D/g,''),'Open WhatsApp chat'));
   add('telegram','✈ Telegram Link','Open by number (public)',async()=>link('https://t.me/'+intl,'Open Telegram'));
   add('truecaller','📞 Caller-ID Reference','No login / no unofficial lookup',async()=>ok(
