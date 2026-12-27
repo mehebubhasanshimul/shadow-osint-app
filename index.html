@@ -46,7 +46,7 @@ button:active{transform:scale(.97)}
 .LINKCHECK{background:#bc8cff22;color:#bc8cff;border:1px solid #bc8cff}
 .LOADING{background:#00d9ff22;color:#00d9ff;border:1px solid #00d9ff;animation:pulse 1s infinite}
 @keyframes pulse{50%{opacity:.45}}
-.summary{margin:11px 0;color:#c9d1d9;font-size:13px;line-height:1.55;word-break:break-word}
+.summary{margin:11px 0;color:#c9d1d9;font-size:13px;line-height:1.55;word-break:break-word;white-space:pre-wrap}.summary a{color:var(--accent2,#00d9ff)}
 .summary b{color:var(--accent2)}
 details{margin-top:9px}summary{cursor:pointer;color:var(--accent2);font-size:12px}
 pre{background:#010409;border-radius:10px;padding:11px;overflow:auto;max-height:280px;font-size:11px;color:#a5d6a7}
@@ -99,7 +99,7 @@ body.native-app .bottomnav{display:none}
 body.native-app .wrap{padding-bottom:34px}
 body.native-app #fab{bottom:26px}
 
-/* v2.2.0 BIG RESULT BOXES */
+/* v2.3.0 BIG RESULT BOXES */
 .grid{grid-template-columns:repeat(auto-fill,minmax(430px,1fr));gap:20px}
 .card{border-radius:24px;padding:24px;min-height:230px;border:1px solid #00d9ff33;box-shadow:0 12px 32px #0009,0 0 22px #00ff8810}
 .card h3{font-size:21px;letter-spacing:.3px}
@@ -144,7 +144,7 @@ pre{font-size:12.5px;max-height:340px;padding:14px;border-radius:14px}
 <div id="pull">↓ Release to refresh</div>
 <header class="appbar"><div class="eye"></div>
 <div><h1>SHADOW <span>OSINT</span><small>No backend · No login · No API key · Public data only</small></h1></div>
-<span class="ver">v2.2.0</span></header>
+<span class="ver">v2.3.0</span></header>
 
 <div class="wrap">
 <!-- SCAN -->
@@ -204,12 +204,14 @@ pre{font-size:12.5px;max-height:340px;padding:14px;border-radius:14px}
 <select id="timeoutSel" style="flex:0 1 160px"><option value="6000">6 seconds</option><option value="9000">9 seconds</option><option value="15000">15 seconds</option><option value="25000">25 seconds</option></select></div>
 <div class="setrow"><label>Haptics<small>Vibrate on scan / tap</small></label>
 <span class="switch"><input type="checkbox" id="hapticSw" checked><i></i></span></div>
+<div class="setrow"><label>Backend URL (optional)<small>Render backend, e.g. https://shadow-osint-app-backend.onrender.com — empty = direct scan</small></label>
+<input id="backendUrl" placeholder="https://…onrender.com" style="flex:0 1 220px;background:#0d1117;color:#e6edf3;border:1px solid #30363d;border-radius:10px;padding:10px"></div>
 <div class="setrow"><label>Matrix background<small>Animated rain effect</small></label>
 <span class="switch"><input type="checkbox" id="matrixSw" checked><i></i></span></div>
 </div>
 <div class="panel"><h2>🧩 API Sources</h2><div id="apiToggles"></div></div>
 <div class="panel"><h2>ℹ About</h2>
-<div class="toolout"><b>SHADOW OSINT APP v2.2.0</b><br>No backend · No login · No API key<br>Public-data OSINT: phone, email, username, IP, domain, URL, hash.<br>
+<div class="toolout"><b>SHADOW OSINT APP v2.3.0</b><br>Optional backend · No login · No API key<br>Public-data OSINT: phone, email, username, IP, domain, URL, hash.<br>
 Developer: <b>MEHEBUB HASAN SHIMUL</b> · CYBER TEAM HELP<br><br>Phone intelligence sources: google/libphonenumber concepts & metadata structure (Apache-2.0, github.com/google/libphonenumber), embedded BD operator/MCC-MNC prefix table, embedded dial-code/timezone table. Carrier = original prefix assignment; MNP porting can change current operator. No MTProto/Truecaller login, no api_id/api_hash/session, no contact import/resolve or profile-photo download, no personal name/address data. WhatsApp/Telegram: No Public API — manual verification on your own device only.</div>
 <div class="toolbar" style="margin-top:14px"><button class="ghost" id="clearData">🗑 Clear All App Data</button></div>
 </div>
@@ -232,15 +234,16 @@ function setProgress(step){const pct=scanTotal?Math.round(scanDone/scanTotal*100
 const settings=JSON.parse(localStorage.getItem('shadow_osint_settings')||'{}');
 settings.accent=settings.accent||'#00ff88';settings.timeout=settings.timeout||9000;
 settings.haptics=settings.haptics!==false;settings.matrix=settings.matrix!==false;
-settings.disabled=settings.disabled||[];
+settings.disabled=settings.disabled||[];settings.backend=settings.backend||'';
 function saveSettings(){localStorage.setItem('shadow_osint_settings',JSON.stringify(settings))}
 function haptic(ms=18){if(settings.haptics&&navigator.vibrate)navigator.vibrate(ms)}
 document.documentElement.style.setProperty('--accent',settings.accent);
 $('#accentSel').value=settings.accent;$('#timeoutSel').value=String(settings.timeout);
-$('#hapticSw').checked=settings.haptics;$('#matrixSw').checked=settings.matrix;
+$('#hapticSw').checked=settings.haptics;$('#matrixSw').checked=settings.matrix;$('#backendUrl').value=settings.backend;
 $('#accentSel').onchange=e=>{settings.accent=e.target.value;document.documentElement.style.setProperty('--accent',settings.accent);saveSettings();haptic()};
 $('#timeoutSel').onchange=e=>{settings.timeout=+e.target.value;saveSettings()};
 $('#hapticSw').onchange=e=>{settings.haptics=e.target.checked;saveSettings();haptic(30)};
+$('#backendUrl').onchange=e=>{settings.backend=e.target.value.trim().replace(/\/$/,'');saveSettings();haptic()};
 $('#matrixSw').onchange=e=>{settings.matrix=e.target.checked;saveSettings();$('#matrix').style.display=settings.matrix?'':'none'};
 if(!settings.matrix)$('#matrix').style.display='none';
 /* matrix */
@@ -572,8 +575,22 @@ async function scan(){
  $('#detected').innerHTML=`Detected type: <b>${esc(type.toUpperCase())}</b> · Query: ${esc(type==='password'?'••••••••':v)}`;
  grid.innerHTML='';term.textContent='';$('#scanbar').style.display='block';
  heroType=type;heroQuery=type==='password'?'••••••••':v;
- report={app:'SHADOW OSINT APP',version:'2.2.0',developer:'MEHEBUB HASAN SHIMUL',query:type==='password'?'(hidden)':v,type,time:new Date().toISOString(),results:[]};
+ report={app:'SHADOW OSINT APP',version:'2.3.0',developer:'MEHEBUB HASAN SHIMUL',query:type==='password'?'(hidden)':v,type,time:new Date().toISOString(),results:[]};
  currentChecks=checksFor(type,v);
+ if(settings.backend&&type!=='password'){
+  try{
+   log('Backend scan: '+settings.backend+' (Render free plan may take 30-60s to wake)…');
+   const ctl=new AbortController();const tm=setTimeout(()=>ctl.abort(),90000);
+   const r=await fetch(settings.backend+'/scan?q='+encodeURIComponent(v)+'&type='+encodeURIComponent(type),{signal:ctl.signal});
+   clearTimeout(tm);
+   if(r.ok){const d=await r.json();
+    if(d.cards&&d.cards.length){currentChecks=d.cards.map((c,i)=>({id:'backend'+i,title:c.source,desc:'Backend · '+(c.ms?c.ms+'ms':''),
+     run:async()=>({status:c.status,http:c.http||0,data:c.data,
+      summary:c.source==='Sherlock-style username check'&&c.data?('Found on '+c.data.found_count+' / '+c.data.checked+' sites:\n'+c.data.found.map(f=>'✓ '+esc(f.site)+' · ID: '+esc(f.profile_id||f.username)+' · <a href="'+esc(f.profile_url||f.url)+'" target="_blank" rel="noopener">'+esc(f.profile_url||f.url)+'</a>').join('\n')):undefined})}));
+     log('Backend returned '+d.cards.length+' cards, score '+d.summary.data_score+'%');}
+   } else log('Backend HTTP '+r.status+' — direct scan fallback');
+  }catch(e){log('Backend unreachable — direct scan fallback')}
+ }
  if(!currentChecks.length){$('#scanbar').style.display='none';$('#count').textContent='This API group is disabled in Settings.';return}
  scanDone=0;scanTotal=currentChecks.length;updateHero(false);setProgress('Initializing '+scanTotal+' parallel checks…');
  $('#count').textContent=currentChecks.length+' checks running in parallel…';
