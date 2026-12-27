@@ -125,7 +125,7 @@ class MainActivity : Activity() {
         title.typeface = Typeface.DEFAULT_BOLD; title.setTextColor(Color.parseColor("#00ff88"))
         title.letterSpacing = 0.18f
         val sub = TextView(this)
-        sub.text = "No backend · No login · No API key\nDeveloper: MEHEBUB HASAN SHIMUL"
+        sub.text = "Backend + direct fallback · No login · No API key\nDeveloper: MEHEBUB HASAN SHIMUL"
         sub.textSize = 13f; sub.gravity = Gravity.CENTER; sub.setTextColor(Color.parseColor("#9fb3c8"))
         sub.setPadding(0, 14, 0, 26)
         val bar = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal)

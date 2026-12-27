@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SHADOW OSINT APP</title>
-<meta name="description" content="No-backend public-data OSINT checker: phone, email, username, IP, domain, URL and hash.">
+<meta name="description" content="Public-data OSINT checker with Render backend + direct fallback: phone, email, username, IP, domain, URL and hash.">
 <meta name="theme-color" content="#0d1117">
 <style>
 :root{--bg:#0d1117;--card:#161b22;--accent:#00ff88;--accent2:#00d9ff;--muted:#9fb3c8;--border:#30363d}
@@ -99,7 +99,7 @@ body.native-app .bottomnav{display:none}
 body.native-app .wrap{padding-bottom:34px}
 body.native-app #fab{bottom:26px}
 
-/* v2.3.0 BIG RESULT BOXES */
+/* v2.4.0 BIG RESULT BOXES */
 .grid{grid-template-columns:repeat(auto-fill,minmax(430px,1fr));gap:20px}
 .card{border-radius:24px;padding:24px;min-height:230px;border:1px solid #00d9ff33;box-shadow:0 12px 32px #0009,0 0 22px #00ff8810}
 .card h3{font-size:21px;letter-spacing:.3px}
@@ -137,14 +137,41 @@ pre{font-size:12.5px;max-height:340px;padding:14px;border-radius:14px}
 .heroBtns button{padding:13px 20px;font-size:15px}
 @media(max-width:560px){.grid{grid-template-columns:1fr}.card{padding:20px}.heroAvatar{width:84px;height:84px;font-size:42px}#hero{padding:20px}}
 
+
+/* v2.4.0 professional loading + beautiful results + update popup */
+#scanFx{position:relative;overflow:hidden;padding:20px;border-radius:22px;background:linear-gradient(135deg,rgba(0,255,136,.09),rgba(1,4,9,.88) 45%,rgba(0,217,255,.10));box-shadow:0 14px 36px #0009,inset 0 0 0 1px #00ff8822}
+#scanFx:after{content:'';position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,#00d9ff18 50%,transparent 65%);transform:translateX(-120%);animation:scanShine 2.2s infinite;pointer-events:none}
+@keyframes scanShine{to{transform:translateX(120%)}}
+.radar{width:96px;height:96px;border-width:3px;box-shadow:0 0 30px #00ff8855,inset 0 0 28px #00d9ff33}
+.radar .blip{position:absolute;width:8px;height:8px;border-radius:50%;background:#00ff88;box-shadow:0 0 12px #00ff88;animation:blip 1.6s infinite}
+.radar .blip:nth-child(1){left:66%;top:24%}.radar .blip:nth-child(2){left:24%;top:62%;animation-delay:.5s}.radar .blip:nth-child(3){left:58%;top:72%;animation-delay:1s}
+@keyframes blip{0%,100%{opacity:.15;transform:scale(.7)}50%{opacity:1;transform:scale(1.35)}}
+.scanmeta b{font-size:17px}.progress{height:13px}.progress i{background-size:200% 100%;animation:progFlow 1.2s linear infinite}
+@keyframes progFlow{to{background-position:-200% 0}}
+#scanStep{font-size:13px;color:#c9d1d9}
+.card{position:relative;overflow:hidden;background:linear-gradient(160deg,rgba(0,217,255,.06),rgba(22,27,34,.97) 42%,rgba(0,255,136,.045))}
+.card:before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;background:linear-gradient(#00ff88,#00d9ff);opacity:.85}
+.profileRow{display:flex;gap:14px;align-items:center;background:#01040999;border:1px solid #30363d;border-radius:18px;padding:14px;margin:10px 0}
+.profileRow img{width:64px;height:64px;border-radius:50%;border:2px solid var(--accent);object-fit:cover;flex:none}
+.profileRow .pid{font-size:19px;font-weight:900;color:#fff;word-break:break-all}
+.profileRow a{display:inline-block;margin-top:6px;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#04140c!important;font-weight:900;text-decoration:none;padding:8px 13px;border-radius:10px}
+.chipList{display:flex;flex-wrap:wrap;gap:8px;margin-top:9px}.chipList span{border:1px solid #ff7b7266;background:#f8514918;color:#ffb4ab;border-radius:999px;padding:6px 11px;font-size:13px;font-weight:700}
+#updateModal{position:fixed;inset:0;z-index:200;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(1,4,9,.78);backdrop-filter:blur(8px)}
+#updateModal.on{display:flex}
+.updateBox{width:min(560px,100%);max-height:88vh;overflow:auto;border-radius:28px;padding:28px;border:1px solid #00ff8877;background:radial-gradient(520px 220px at 15% 0%,#00ff8826,transparent),linear-gradient(160deg,#161b22,#0d1117);box-shadow:0 24px 70px #000d,0 0 38px #00ff8833;animation:pop .35s ease both}
+.updateBox .uicon{width:72px;height:72px;border-radius:22px;display:flex;align-items:center;justify-content:center;font-size:38px;background:#010409;border:2px solid var(--accent);box-shadow:0 0 26px #00ff8855}
+.updateBox h2{margin:16px 0 6px;font-size:27px;color:#fff}.updateBox .uver{color:var(--accent2);font-weight:900}
+.updateBox .changelog{white-space:pre-wrap;background:#010409;border:1px solid #21262d;border-radius:16px;padding:15px;color:#c9d1d9;font-size:14.5px;line-height:1.65;max-height:240px;overflow:auto;margin:16px 0}
+.updateBtns{display:flex;gap:10px;flex-wrap:wrap}.updateBtns a{flex:1;text-align:center;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#04140c!important;font-weight:900;text-decoration:none;padding:15px;border-radius:14px}
+.updateBtns button{flex:0 1 150px}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 @media(max-width:560px){.grid,.toolgrid{grid-template-columns:1fr}.searchrow button{width:100%}}
 </style></head><body>
 <canvas id="matrix"></canvas>
 <div id="pull">↓ Release to refresh</div>
 <header class="appbar"><div class="eye"></div>
-<div><h1>SHADOW <span>OSINT</span><small>No backend · No login · No API key · Public data only</small></h1></div>
-<span class="ver">v2.3.0</span></header>
+<div><h1>SHADOW <span>OSINT</span><small>Render backend + direct fallback · No login · No API key</small></h1></div>
+<span class="ver">v2.4.0</span></header>
 
 <div class="wrap">
 <!-- SCAN -->
@@ -162,7 +189,7 @@ pre{font-size:12.5px;max-height:340px;padding:14px;border-radius:14px}
 </div>
 <div id="detected"></div>
 <div class="scanbar" id="scanbar"><i></i></div>
-<div id="scanFx"><div class="radar"></div><div class="scanmeta"><b>◉ SHADOW SCAN RUNNING</b> <span id="scanPct" style="color:#00d9ff;font-weight:800">0%</span><div class="progress"><i id="scanProg"></i></div><div id="scanStep">Initializing parallel checks…</div></div></div>
+<div id="scanFx"><div class="radar"><span class="blip"></span><span class="blip"></span><span class="blip"></span></div><div class="scanmeta"><b>◉ SHADOW SCAN RUNNING</b> <span id="scanPct" style="color:#00d9ff;font-weight:800">0%</span><div class="progress"><i id="scanProg"></i></div><div id="scanStep">Initializing parallel checks…</div></div></div>
 <div id="terminal"></div>
 <div class="notice">⚠ Authorized use only. Public APIs run in parallel from your phone/browser. No MTProto/Truecaller login, no api_id/api_hash, no paid keys, leaked databases or private personal data. WhatsApp/Telegram phone lookup has No Public API — manual fallback cards only. CORS/TIMEOUT on one card never stops the others. LINK CHECK cards only open the public profile page — existence is not scraped or bypassed.</div>
 </div>
@@ -204,14 +231,16 @@ pre{font-size:12.5px;max-height:340px;padding:14px;border-radius:14px}
 <select id="timeoutSel" style="flex:0 1 160px"><option value="6000">6 seconds</option><option value="9000">9 seconds</option><option value="15000">15 seconds</option><option value="25000">25 seconds</option></select></div>
 <div class="setrow"><label>Haptics<small>Vibrate on scan / tap</small></label>
 <span class="switch"><input type="checkbox" id="hapticSw" checked><i></i></span></div>
-<div class="setrow"><label>Backend URL (optional)<small>Render backend, e.g. https://shadow-osint-app-backend.onrender.com — empty = direct scan</small></label>
-<input id="backendUrl" placeholder="https://…onrender.com" style="flex:0 1 220px;background:#0d1117;color:#e6edf3;border:1px solid #30363d;border-radius:10px;padding:10px"></div>
+<div class="setrow"><label>Backend URL<small>Default: https://shadow-osint-app-backend.onrender.com · editable · empty = direct scan · auto fallback if unreachable/cold start</small></label>
+<input id="backendUrl" placeholder="https://shadow-osint-app-backend.onrender.com" style="flex:0 1 260px;background:#0d1117;color:#e6edf3;border:1px solid #30363d;border-radius:10px;padding:10px"></div>
+<div class="setrow"><label>App update<small id="updateStatus">Current version v2.4.0 · GitHub Releases check</small></label>
+<button class="ghost" id="checkUpdateBtn">↻ Check update</button></div>
 <div class="setrow"><label>Matrix background<small>Animated rain effect</small></label>
 <span class="switch"><input type="checkbox" id="matrixSw" checked><i></i></span></div>
 </div>
 <div class="panel"><h2>🧩 API Sources</h2><div id="apiToggles"></div></div>
 <div class="panel"><h2>ℹ About</h2>
-<div class="toolout"><b>SHADOW OSINT APP v2.3.0</b><br>Optional backend · No login · No API key<br>Public-data OSINT: phone, email, username, IP, domain, URL, hash.<br>
+<div class="toolout"><b>SHADOW OSINT APP v2.4.0</b><br>Render backend default + direct fallback · No login · No API key<br>Public-data OSINT: phone, email, username, IP, domain, URL, hash.<br>
 Developer: <b>MEHEBUB HASAN SHIMUL</b> · CYBER TEAM HELP<br><br>Phone intelligence sources: google/libphonenumber concepts & metadata structure (Apache-2.0, github.com/google/libphonenumber), embedded BD operator/MCC-MNC prefix table, embedded dial-code/timezone table. Carrier = original prefix assignment; MNP porting can change current operator. No MTProto/Truecaller login, no api_id/api_hash/session, no contact import/resolve or profile-photo download, no personal name/address data. WhatsApp/Telegram: No Public API — manual verification on your own device only.</div>
 <div class="toolbar" style="margin-top:14px"><button class="ghost" id="clearData">🗑 Clear All App Data</button></div>
 </div>
@@ -220,6 +249,15 @@ Developer: <b>MEHEBUB HASAN SHIMUL</b> · CYBER TEAM HELP<br><br>Phone intellige
 <footer>SHADOW OSINT APP · CYBER TEAM HELP<br>Developer: <b>MEHEBUB HASAN SHIMUL</b></footer>
 </div>
 
+<div id="updateModal" role="dialog" aria-modal="true" aria-labelledby="updateTitle">
+<div class="updateBox"><div class="uicon">⬆</div>
+<h2 id="updateTitle">Update available</h2>
+<div class="uver" id="updateVersion"></div>
+<div class="changelog" id="updateChangelog"></div>
+<div class="updateBtns"><a id="updateDownload" href="#" target="_blank" rel="noopener">⬇ Download / Install APK</a>
+<button class="ghost" id="updateLater">Later</button></div>
+<div class="notice">APK GitHub Release থেকে আসবে। Android জিজ্ঞেস করলে install permission দিন। আগের version-এর উপরেই in-place update হবে।</div>
+</div></div>
 <button id="fab" title="Scan">◎</button>
 <nav class="bottomnav">
 <button data-tab="scan" class="active"><span class="ic">◎</span>Scan</button>
@@ -234,7 +272,9 @@ function setProgress(step){const pct=scanTotal?Math.round(scanDone/scanTotal*100
 const settings=JSON.parse(localStorage.getItem('shadow_osint_settings')||'{}');
 settings.accent=settings.accent||'#00ff88';settings.timeout=settings.timeout||9000;
 settings.haptics=settings.haptics!==false;settings.matrix=settings.matrix!==false;
-settings.disabled=settings.disabled||[];settings.backend=settings.backend||'';
+settings.disabled=settings.disabled||[];
+const DEFAULT_BACKEND='https://shadow-osint-app-backend.onrender.com';
+if(!settings.backendMigrated240){if(!settings.backend)settings.backend=DEFAULT_BACKEND;settings.backendMigrated240=true;setTimeout(()=>saveSettings(),0)}
 function saveSettings(){localStorage.setItem('shadow_osint_settings',JSON.stringify(settings))}
 function haptic(ms=18){if(settings.haptics&&navigator.vibrate)navigator.vibrate(ms)}
 document.documentElement.style.setProperty('--accent',settings.accent);
@@ -382,15 +422,19 @@ function checksFor(type,v){
  if(type==='email'){
   const domain=v.split('@')[1]?.toLowerCase();
   add('xposed','🔓 XposedOrNot Breach Check','Known breach exposure',async()=>{const r=await fetchJSON('https://api.xposedornot.com/v1/check-email/'+enc);
-   if(r.status==='SUCCESS')r.summary=kv({breaches:r.data.breaches?.flat?.()||r.data.breaches||'See JSON'});return r});
+   if(r.status==='SUCCESS'){const b=(r.data.breaches?.flat?.()||r.data.breaches||[]);const list=Array.isArray(b)?b:[b];r.summary=list.length?('<b>'+list.length+' known breach(es)</b><div class="chipList">'+list.map(x=>'<span>'+esc(x)+'</span>').join('')+'</div>'):'No known breaches returned.'}return r});
   add('xposeda','📊 XposedOrNot Analytics','Breach analytics',async()=>{const r=await fetchJSON('https://api.xposedornot.com/v1/breach-analytics?email='+enc);
    if(r.status==='SUCCESS')r.summary='Analytics received — see JSON.';return r});
   add('disify','✉ Disify Validation','Format / disposable / DNS signals',async()=>{const r=await fetchJSON('https://www.disify.com/api/email/'+enc);
    if(r.status==='SUCCESS')r.summary=kv(r.data);return r});
   add('gravatar','🖼 Gravatar Profile','MD5 public avatar profile',async()=>{const h=md5(v.trim().toLowerCase());
    const r=await fetchJSON(`https://en.gravatar.com/${h}.json`);
-   if(r.status==='SUCCESS'){const e=r.data.entry?.[0]||{};r.summary=kv({name:e.displayName,username:e.preferredUsername,profile:e.profileUrl})+
-    `<br><img src="https://www.gravatar.com/avatar/${h}?s=90" style="border-radius:50%;margin-top:8px">`}return r});
+   if(r.status==='SUCCESS'){const e=r.data.entry?.[0]||{};r.summary=`<div class="profileRow"><img src="https://www.gravatar.com/avatar/${h}?s=160" alt="Gravatar"><div><div class="pid">${esc(e.displayName||e.preferredUsername||'Gravatar profile')}</div><div>@${esc(e.preferredUsername||'')} · MD5: ${esc(h)}</div>${e.profileUrl?`<a href="${esc(e.profileUrl)}" target="_blank" rel="noopener">Open Gravatar profile ↗</a>`:''}</div></div>`+kv({name:e.displayName,username:e.preferredUsername,profile:e.profileUrl,about:e.aboutMe,location:e.currentLocation})}return r});
+  add('githubemail','🐙 GitHub Email Search','Public users with this email in profile',async()=>{const r=await fetchJSON('https://api.github.com/search/users?q='+enc+'+in:email');
+   if(r.status==='SUCCESS'){const items=r.data.items||[];
+    if(!items.length)return nf(r.data,'No public GitHub user found with this email.');
+    r.summary='<b>'+r.data.total_count+' GitHub profile(s) found</b>'+items.slice(0,8).map(u=>
+     `<div class="profileRow"><img src="${esc(u.avatar_url)}" alt=""><div><div class="pid">@${esc(u.login)}</div><div>ID: ${esc(u.id)} · ${esc(u.type||'User')} · Score: ${esc(u.score??'')}</div><a href="${esc(u.html_url)}" target="_blank" rel="noopener">Open GitHub profile ↗</a></div></div>`).join('')}return r});
   add('hudson','🦠 Hudson Rock Cavalier','Infostealer exposure (public API)',async()=>{const r=await fetchJSON('https://cavalier.hudsonrock.com/api/json/v2/osint-tools/search-by-email?email='+enc);
    if(r.status==='SUCCESS')r.summary=kv({stealers:r.data.stealers?.length??r.data.total??'See JSON',message:r.data.message});return r});
   add('disposable','🗑 Disposable Domain Check','Client-side open blocklist sample',async()=>{
@@ -508,6 +552,9 @@ function heroAvatarHTML(){
  if(heroType==='email'&&report){const g=report.results.find(r=>r.id==='gravatar'&&r.status==='SUCCESS');
   const url=g&&g.data&&g.data.entry&&g.data.entry[0]&&g.data.entry[0].thumbnailUrl;
   if(url)return `<img src="${esc(url)}" alt="Gravatar">`}
+ if(heroType==='email'&&report){const g=report.results.find(r=>r.id==='githubemail'&&r.status==='SUCCESS');
+  const url=g&&g.data&&g.data.items&&g.data.items[0]&&g.data.items[0].avatar_url;
+  if(url)return `<img src="${esc(url)}" alt="GitHub">`}
  if(heroType==='username'&&report){const g=report.results.find(r=>r.id==='github'&&r.status==='SUCCESS');
   const url=g&&g.data&&g.data.avatar_url;
   if(url)return `<img src="${esc(url)}" alt="Avatar">`}
@@ -547,7 +594,7 @@ function updateHero(done){
 
 function badgeClass(s){return s.replace(/[^A-Z]/g,'')}
 function renderCard(check){
- const el=document.createElement('article');el.className='card';el.dataset.id=check.id;
+ const el=document.createElement('article');el.className='card';el.dataset.id=check.id;el.style.animationDelay=Math.min(grid.children.length*45,450)+'ms';
  el.innerHTML=`<h3>${check.title}</h3><div class="desc">${check.desc}</div>
  <span class="badge LOADING">◌ LOADING…</span><div class="summary">Scanning in background…</div><div class="skel w85"></div><div class="skel"></div><div class="skel w60"></div>`;
  grid.appendChild(el);return el}
@@ -575,21 +622,27 @@ async function scan(){
  $('#detected').innerHTML=`Detected type: <b>${esc(type.toUpperCase())}</b> · Query: ${esc(type==='password'?'••••••••':v)}`;
  grid.innerHTML='';term.textContent='';$('#scanbar').style.display='block';
  heroType=type;heroQuery=type==='password'?'••••••••':v;
- report={app:'SHADOW OSINT APP',version:'2.3.0',developer:'MEHEBUB HASAN SHIMUL',query:type==='password'?'(hidden)':v,type,time:new Date().toISOString(),results:[]};
+ report={app:'SHADOW OSINT APP',version:'2.4.0',developer:'MEHEBUB HASAN SHIMUL',query:type==='password'?'(hidden)':v,type,time:new Date().toISOString(),results:[]};
  currentChecks=checksFor(type,v);
+ const directChecks=currentChecks;
  if(settings.backend&&type!=='password'){
+  scanDone=0;scanTotal=currentChecks.length;updateHero(false);
+  setProgress('☁ Waking backend '+settings.backend+' …');
   try{
    log('Backend scan: '+settings.backend+' (Render free plan may take 30-60s to wake)…');
-   const ctl=new AbortController();const tm=setTimeout(()=>ctl.abort(),90000);
+   const ctl=new AbortController();const tm=setTimeout(()=>ctl.abort(),75000);
+   const started=Date.now();const tick=setInterval(()=>setProgress('☁ Backend scan running… '+Math.round((Date.now()-started)/1000)+'s (Render cold start can take a while)'),1000);
    const r=await fetch(settings.backend+'/scan?q='+encodeURIComponent(v)+'&type='+encodeURIComponent(type),{signal:ctl.signal});
-   clearTimeout(tm);
+   clearTimeout(tm);clearInterval(tick);
    if(r.ok){const d=await r.json();
     if(d.cards&&d.cards.length){currentChecks=d.cards.map((c,i)=>({id:'backend'+i,title:c.source,desc:'Backend · '+(c.ms?c.ms+'ms':''),
      run:async()=>({status:c.status,http:c.http||0,data:c.data,
       summary:c.source==='Sherlock-style username check'&&c.data?('Found on '+c.data.found_count+' / '+c.data.checked+' sites:\n'+c.data.found.map(f=>'✓ '+esc(f.site)+' · ID: '+esc(f.profile_id||f.username)+' · <a href="'+esc(f.profile_url||f.url)+'" target="_blank" rel="noopener">'+esc(f.profile_url||f.url)+'</a>').join('\n')):undefined})}));
+     if(type==='email'){currentChecks=currentChecks.filter(c=>!/gravatar|xposedornot breach/i.test(c.title));
+      currentChecks=currentChecks.concat(directChecks.filter(c=>['gravatar','xposed','githubemail'].includes(c.id)))}
      log('Backend returned '+d.cards.length+' cards, score '+d.summary.data_score+'%');}
    } else log('Backend HTTP '+r.status+' — direct scan fallback');
-  }catch(e){log('Backend unreachable — direct scan fallback')}
+  }catch(e){try{clearInterval(tick)}catch(_){}log('Backend unreachable/cold-start timeout — direct scan fallback')}
  }
  if(!currentChecks.length){$('#scanbar').style.display='none';$('#count').textContent='This API group is disabled in Settings.';return}
  scanDone=0;scanTotal=currentChecks.length;updateHero(false);setProgress('Initializing '+scanTotal+' parallel checks…');
@@ -629,6 +682,39 @@ document.querySelectorAll('[data-api]').forEach(sw=>sw.onchange=()=>{
  const k=sw.dataset.api;
  settings.disabled=sw.checked?settings.disabled.filter(x=>x!==k):[...new Set([...settings.disabled,k])];
  saveSettings();haptic();sw.closest('.setrow').querySelector('small').textContent=sw.checked?'Enabled':'Disabled'});
+/* in-app update check (GitHub Releases) */
+const APP_VERSION='2.4.0';
+function verParts(v){return String(v||'').replace(/^v/i,'').split('.').map(x=>parseInt(x,10)||0)}
+function isNewer(a,b){const x=verParts(a),y=verParts(b);for(let i=0;i<3;i++){if((x[i]||0)!==(y[i]||0))return (x[i]||0)>(y[i]||0)}return false}
+async function checkUpdate(manual){
+ const st=$('#updateStatus');
+ try{
+  if(st)st.textContent='Checking GitHub Releases…';
+  const r=await fetch('https://api.github.com/repos/mehebubhasanshimul/shadow-osint-app/releases/latest',{headers:{Accept:'application/vnd.github+json'}});
+  if(!r.ok)throw new Error('HTTP '+r.status);
+  const d=await r.json(),latest=(d.tag_name||'').replace(/^v/i,'');
+  if(isNewer(latest,APP_VERSION)){
+   if(!manual&&localStorage.getItem('shadow_osint_update_dismissed')===latest){if(st)st.textContent='Update v'+latest+' available (postponed)';return}
+   const asset=(d.assets||[]).find(a=>/\.apk$/i.test(a.name));
+   $('#updateVersion').textContent='SHADOW OSINT v'+latest+' · you have v'+APP_VERSION;
+   $('#updateChangelog').textContent=(d.name?d.name+'\n\n':'')+(d.body||'New version available on GitHub Releases.');
+   $('#updateDownload').href=asset?asset.browser_download_url:d.html_url;
+   $('#updateModal').dataset.version=latest;
+   $('#updateModal').classList.add('on');haptic(35);
+   if(st)st.textContent='Update v'+latest+' available';
+  }else{
+   if(st)st.textContent='You are up to date · v'+APP_VERSION;
+   if(manual)alert('✓ You are up to date (v'+APP_VERSION+')');
+  }
+ }catch(e){
+  if(st)st.textContent='Update check failed (offline/GitHub limit) · v'+APP_VERSION;
+  if(manual)alert('Update check failed. Internet/GitHub limit হতে পারে। পরে আবার চেষ্টা করুন।');
+ }
+}
+$('#checkUpdateBtn').onclick=()=>checkUpdate(true);
+$('#updateLater').onclick=()=>{const v=$('#updateModal').dataset.version;if(v)localStorage.setItem('shadow_osint_update_dismissed',v);$('#updateModal').classList.remove('on');haptic()};
+$('#updateModal').addEventListener('click',e=>{if(e.target.id==='updateModal')$('#updateLater').click()});
+setTimeout(()=>checkUpdate(false),1800);
 renderHistory();
 if(window.AndroidApp&&AndroidApp.isNative&&AndroidApp.isNative())document.body.classList.add('native-app');
 

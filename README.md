@@ -1,5 +1,5 @@
 # SHADOW OSINT APP v2.2.0
-No backend, no login, no API key. Public-data OSINT checks in parallel: phone, email, username, IP, domain, URL, hash (MD5/SHA1/SHA256), password range (k-anonymity).
+Default Render backend (https://shadow-osint-app-backend.onrender.com, editable in Settings) with direct-scan fallback. No login, no API key. In-app update check via GitHub Releases. Public-data OSINT checks in parallel: phone, email, username, IP, domain, URL, hash (MD5/SHA1/SHA256), password range (k-anonymity).
 Android-style UI: bottom navigation (Scan/Tools/History/Settings), FAB, pull-to-refresh, haptics, adaptive cyberpunk eye icon, splash screen.
 Tools: IP converter, CIDR calculator, DNS lookup, port reference, CVE search (NVD), MAC vendor, hash generator, password strength.
 Web: open `index.html`. Android: WebView wrapper in `android/`.
