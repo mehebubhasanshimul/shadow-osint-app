@@ -76,13 +76,36 @@ pre{background:#010409;border-radius:10px;padding:11px;overflow:auto;max-height:
 footer{text-align:center;color:#8b949e;padding:26px 10px 8px;font-size:13px}
 footer b{color:var(--accent);letter-spacing:1px}
 a{color:var(--accent2)}
+
+.NOPUBLICAPI{background:#ff2e6322;color:#ff7b9c;border:1px solid #ff2e63}
+.MANUAL{background:#ffb30022;color:#ffb300;border:1px solid #ffb300}
+.card.manual{border-color:#ffb30066;background:linear-gradient(160deg,rgba(255,179,0,.07),rgba(22,27,34,.95) 55%)}
+.manualnote{margin-top:10px;padding:11px 12px;border:1px dashed #ffb30088;border-radius:12px;color:#ffd9a0;font-size:12.5px;line-height:1.65;background:#ffb3000d}
+.manualbtn{display:inline-block;margin-top:10px;background:linear-gradient(135deg,#00ff88,#00d9ff);color:#04140c!important;font-weight:800;text-decoration:none;padding:11px 16px;border-radius:12px}
+.skel{height:13px;border-radius:7px;margin:10px 0;background:linear-gradient(90deg,#21262d 25%,#30363d 50%,#21262d 75%);background-size:200% 100%;animation:shimmer 1.1s infinite linear}
+.skel.w60{width:60%}.skel.w85{width:85%}
+@keyframes shimmer{to{background-position:-200% 0}}
+#scanFx{display:none;align-items:center;gap:16px;margin:16px 0;padding:14px;border:1px solid #00d9ff55;border-radius:16px;background:rgba(1,4,9,.75)}
+#scanFx.on{display:flex}
+.radar{position:relative;width:74px;height:74px;flex:none;border-radius:50%;border:2px solid #00ff88;overflow:hidden;background:radial-gradient(circle,#00ff8818 0 30%,transparent 31%),repeating-radial-gradient(circle,transparent 0 16px,#00ff8833 17px 18px)}
+.radar:before{content:'';position:absolute;inset:0;background:conic-gradient(from 0deg,#00ff8899,transparent 70deg);animation:sweep 1.4s linear infinite}
+.radar:after{content:'';position:absolute;left:50%;top:50%;width:9px;height:9px;margin:-5px;border-radius:50%;background:#00d9ff;box-shadow:0 0 14px #00d9ff}
+@keyframes sweep{to{transform:rotate(360deg)}}
+.scanmeta{flex:1;min-width:0}.scanmeta b{color:#00ff88;letter-spacing:1px}
+.progress{height:10px;background:#21262d;border-radius:99px;overflow:hidden;margin-top:9px}
+.progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,#00ff88,#00d9ff);border-radius:99px;transition:width .35s ease;box-shadow:0 0 12px #00ff88}
+#scanStep{color:#9fb3c8;font-size:12px;margin-top:7px;font-family:ui-monospace,monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.native-app .bottomnav{display:none}
+body.native-app .wrap{padding-bottom:34px}
+body.native-app #fab{bottom:26px}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 @media(max-width:560px){.grid,.toolgrid{grid-template-columns:1fr}.searchrow button{width:100%}}
 </style></head><body>
 <canvas id="matrix"></canvas>
 <div id="pull">↓ Release to refresh</div>
 <header class="appbar"><div class="eye"></div>
 <div><h1>SHADOW <span>OSINT</span><small>No backend · No login · No API key · Public data only</small></h1></div>
-<span class="ver">v2.0.0</span></header>
+<span class="ver">v2.1.0</span></header>
 
 <div class="wrap">
 <!-- SCAN -->
@@ -100,8 +123,9 @@ a{color:var(--accent2)}
 </div>
 <div id="detected"></div>
 <div class="scanbar" id="scanbar"><i></i></div>
+<div id="scanFx"><div class="radar"></div><div class="scanmeta"><b>◉ SHADOW SCAN RUNNING</b> <span id="scanPct" style="color:#00d9ff;font-weight:800">0%</span><div class="progress"><i id="scanProg"></i></div><div id="scanStep">Initializing parallel checks…</div></div></div>
 <div id="terminal"></div>
-<div class="notice">⚠ Authorized use only. Public APIs run in parallel from your phone/browser. No Truecaller login, paid keys, leaked databases or private personal data. CORS/TIMEOUT on one card never stops the others. LINK CHECK cards only open the public profile page — existence is not scraped or bypassed.</div>
+<div class="notice">⚠ Authorized use only. Public APIs run in parallel from your phone/browser. No MTProto/Truecaller login, no api_id/api_hash, no paid keys, leaked databases or private personal data. WhatsApp/Telegram phone lookup has No Public API — manual fallback cards only. CORS/TIMEOUT on one card never stops the others. LINK CHECK cards only open the public profile page — existence is not scraped or bypassed.</div>
 </div>
 <div class="toolbar">
 <button class="ghost" id="exportBtn">⬇ Export JSON</button>
@@ -145,8 +169,8 @@ a{color:var(--accent2)}
 </div>
 <div class="panel"><h2>🧩 API Sources</h2><div id="apiToggles"></div></div>
 <div class="panel"><h2>ℹ About</h2>
-<div class="toolout"><b>SHADOW OSINT APP v2.0.0</b><br>No backend · No login · No API key<br>Public-data OSINT: phone, email, username, IP, domain, URL, hash.<br>
-Developer: <b>MEHEBUB HASAN SHIMUL</b> · CYBER TEAM HELP<br><br>Phone intelligence sources: google/libphonenumber concepts & metadata structure (Apache-2.0, github.com/google/libphonenumber), embedded BD operator/MCC-MNC prefix table, embedded dial-code/timezone table. Carrier = original prefix assignment; MNP porting can change current operator. No Truecaller/credential lookup, no personal name/address data.</div>
+<div class="toolout"><b>SHADOW OSINT APP v2.1.0</b><br>No backend · No login · No API key<br>Public-data OSINT: phone, email, username, IP, domain, URL, hash.<br>
+Developer: <b>MEHEBUB HASAN SHIMUL</b> · CYBER TEAM HELP<br><br>Phone intelligence sources: google/libphonenumber concepts & metadata structure (Apache-2.0, github.com/google/libphonenumber), embedded BD operator/MCC-MNC prefix table, embedded dial-code/timezone table. Carrier = original prefix assignment; MNP porting can change current operator. No MTProto/Truecaller login, no api_id/api_hash/session, no contact import/resolve or profile-photo download, no personal name/address data. WhatsApp/Telegram: No Public API — manual verification on your own device only.</div>
 <div class="toolbar" style="margin-top:14px"><button class="ghost" id="clearData">🗑 Clear All App Data</button></div>
 </div>
 </section>
@@ -163,7 +187,8 @@ Developer: <b>MEHEBUB HASAN SHIMUL</b> · CYBER TEAM HELP<br><br>Phone intellige
 </nav>
 <script>
 const $=s=>document.querySelector(s),grid=$('#grid'),term=$('#terminal');
-let report=null,currentChecks=[];
+let report=null,currentChecks=[],scanDone=0,scanTotal=0;
+function setProgress(step){const pct=scanTotal?Math.round(scanDone/scanTotal*100):0;const f=$('#scanFx');if(f){f.classList.add('on');$('#scanProg').style.width=pct+'%';$('#scanPct').textContent=pct+'%';if(step)$('#scanStep').textContent=step}}
 const settings=JSON.parse(localStorage.getItem('shadow_osint_settings')||'{}');
 settings.accent=settings.accent||'#00ff88';settings.timeout=settings.timeout||9000;
 settings.haptics=settings.haptics!==false;settings.matrix=settings.matrix!==false;
@@ -237,6 +262,11 @@ const ok=(data,summary)=>({status:'SUCCESS',http:200,data,summary});
 const nf=(data,summary)=>({status:'NOT FOUND',http:404,data,summary});
 const link=(url,label)=>({status:'LINK CHECK',http:0,data:{url,note:'Open the public page to verify. No scraping/bypass.'},
  summary:`<a href="${esc(url)}" target="_blank" rel="noopener">${esc(label||url)}</a>`});
+const manualCard=(platform,url,label,steps)=>({status:'NO PUBLIC API',http:0,
+ data:{platform,public_api:false,fallback:'MANUAL',manual_url:url,
+  note:'No public API exists for phone-number lookup on '+platform+'. No login/session/contact import/profile-photo download is performed.',
+  manual_steps:steps},
+ summary:`<span class="badge MANUAL">FALLBACK · MANUAL</span><div class="manualnote"><b>${esc(platform)} — No Public API.</b><br>নম্বর দিয়ে অটো প্রোফাইল/ছবি আনার কোনো পাবলিক API নেই, তাই অ্যাপ ক্র্যাশ বা ফাঁকা দেখাবে না — এটাই Manual fallback state.<br>${steps.map((x,i)=>`${i+1}. ${esc(x)}`).join('<br>')}<br>প্রাইভেসি সেটিং অনুযায়ী নিজের ডিভাইসেই যাচাই করুন; অন্যের তথ্য সংগ্রহ করবেন না।</div><a class="manualbtn" href="${esc(url)}" target="_blank" rel="noopener">${esc(label)}</a>`});
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function kv(obj){return Object.entries(obj).filter(([,v])=>v!==undefined&&v!==null&&v!==''&&!(Array.isArray(v)&&!v.length))
  .map(([k,v])=>`<b>${esc(k)}:</b> ${esc(Array.isArray(v)?v.slice(0,25).join(', '):typeof v==='object'?JSON.stringify(v):v)}`).join('<br>')}
@@ -299,11 +329,12 @@ function checksFor(type,v){
      local_time_there:now.toLocaleString('en-GB',{timeZone:'Asia/Dhaka'})}
     :{timezone:'See libphonenumber card',note:'Timezone by calling code.'};
    return ok(data,kv(data))});
-  add('whatsapp','💬 WhatsApp Link','Open chat link (public)',async()=>link('https://wa.me/'+intl.replace(/\D/g,''),'Open WhatsApp chat'));
-  add('telegram','✈ Telegram Link','Open by number (public)',async()=>link('https://t.me/'+intl,'Open Telegram'));
-  add('truecaller','📞 Caller-ID Reference','No login / no unofficial lookup',async()=>ok(
-   {truecaller:'Not queried',reason:'Truecaller requires account login or unofficial access; this app never asks credentials.'},
-   'Truecaller login lookup intentionally <b>not performed</b>. Format + operator intelligence only.'));
+  add('whatsapp','💬 WhatsApp — Manual Check','Fallback / Manual · No Public API',async()=>manualCard('WhatsApp','https://wa.me/'+intl.replace(/\D/g,''),'Open wa.me link',
+   ['নিচের বাটনে নিজের WhatsApp-এ চ্যাট স্ক্রিন খুলুন (মেসেজ পাঠাবেন না, যদি না পরিচিত হন)','প্রোফাইল নাম/ছবি দেখা যাবে কিনা তা ওই ব্যক্তির contact/chat privacy সেটিংয়ের উপর নির্ভর করে','নম্বরটি WhatsApp-এ না থাকলে WhatsApp নিজেই তা জানাবে']));
+  add('telegram','✈ Telegram — Manual Check','Fallback / Manual · No Public API',async()=>manualCard('Telegram','https://t.me/'+intl,'Open t.me link',
+   ['নিচের বাটনে নিজের Telegram অ্যাপে লিংক খুলুন','নাম/ছবি দেখা যাবে কিনা তা ওই ব্যক্তির phone-number ও profile-photo privacy সেটিংয়ের উপর নির্ভর করে','MTProto লগইন, api_id/api_hash, সেশন, কন্ট্যাক্ট ইমপোর্ট/রিজলভ বা প্রোফাইল ফটো ডাউনলোড এই অ্যাপ করে না']));
+  add('truecaller','📞 Caller-ID — Manual Reference','Fallback / Manual · No login lookup',async()=>manualCard('Caller-ID / Truecaller','https://www.truecaller.com/','Open Truecaller website',
+   ['Truecaller/MTProto লগইন বা token দিয়ে lookup এই অ্যাপ করে না','প্রয়োজনে নিজের অ্যাকাউন্টে নিজের ডিভাইসে ম্যানুয়ালি যাচাই করুন','অ্যাপ শুধু ফরম্যাট + অপারেটর intelligence দেখায়']));
  }
  if(type==='email'){
   const domain=v.split('@')[1]?.toLowerCase();
@@ -429,16 +460,17 @@ function checksFor(type,v){
 
 function badgeClass(s){return s.replace(/[^A-Z]/g,'')}
 function renderCard(check){
- const el=document.createElement('article');el.className='card';
+ const el=document.createElement('article');el.className='card';el.dataset.id=check.id;
  el.innerHTML=`<h3>${check.title}</h3><div class="desc">${check.desc}</div>
- <span class="badge LOADING">◌ LOADING…</span><div class="summary">Scanning in background…</div>`;
+ <span class="badge LOADING">◌ LOADING…</span><div class="summary">Scanning in background…</div><div class="skel w85"></div><div class="skel"></div><div class="skel w60"></div>`;
  grid.appendChild(el);return el}
 async function runCheck(check,el){
  el.innerHTML=`<h3>${check.title}</h3><div class="desc">${check.desc}</div>
- <span class="badge LOADING">◌ LOADING…</span><div class="summary">Scanning in background…</div>`;
+ <span class="badge LOADING">◌ LOADING…</span><div class="summary">Scanning in background…</div><div class="skel w85"></div><div class="skel"></div><div class="skel w60"></div>`;
  log('→ '+check.title);
  let r;try{r=await check.run()}catch(e){r={status:'ERROR',http:0,data:{error:String(e)}}}
  const result={id:check.id,title:check.title,status:r.status,http:r.http||0,data:r.data};
+ el.classList.toggle('manual',r.status==='NO PUBLIC API');
  if(report)report.results=report.results.filter(x=>x.id!==check.id).concat(result);
  el.innerHTML=`<h3>${check.title}</h3><div class="desc">${check.desc}</div>
  <span class="badge ${badgeClass(r.status)}">${esc(r.status)}${r.http?' · HTTP '+r.http:''}</span>
@@ -447,7 +479,7 @@ async function runCheck(check,el){
  <div class="cardbtns"><button class="ghost copy">Copy JSON</button><button class="ghost retry">↻ Retry</button></div>`;
  el.querySelector('.copy').onclick=async()=>{await navigator.clipboard.writeText(JSON.stringify(result,null,2));el.querySelector('.copy').textContent='✓ Copied';haptic()};
  el.querySelector('.retry').onclick=()=>{haptic();runCheck(check,el)};
- log('✓ '+check.title+' → '+r.status);return result}
+ scanDone++;setProgress('✓ '+check.title+' → '+r.status+'  ('+scanDone+'/'+scanTotal+')');log('✓ '+check.title+' → '+r.status);return result}
 
 async function scan(){
  const v=$('#q').value.trim();if(!v){alert('Enter phone, email, username, IP, domain, URL or hash');return}
@@ -455,14 +487,15 @@ async function scan(){
  const type=$('#type').value==='auto'?detect(v):$('#type').value;
  $('#detected').innerHTML=`Detected type: <b>${esc(type.toUpperCase())}</b> · Query: ${esc(type==='password'?'••••••••':v)}`;
  grid.innerHTML='';term.textContent='';$('#scanbar').style.display='block';
- report={app:'SHADOW OSINT APP',version:'2.0.0',developer:'MEHEBUB HASAN SHIMUL',query:type==='password'?'(hidden)':v,type,time:new Date().toISOString(),results:[]};
+ report={app:'SHADOW OSINT APP',version:'2.1.0',developer:'MEHEBUB HASAN SHIMUL',query:type==='password'?'(hidden)':v,type,time:new Date().toISOString(),results:[]};
  currentChecks=checksFor(type,v);
  if(!currentChecks.length){$('#scanbar').style.display='none';$('#count').textContent='This API group is disabled in Settings.';return}
+ scanDone=0;scanTotal=currentChecks.length;setProgress('Initializing '+scanTotal+' parallel checks…');
  $('#count').textContent=currentChecks.length+' checks running in parallel…';
  log(`SHADOW OSINT scan: ${type} (${currentChecks.length} parallel checks)`);
  const cards=currentChecks.map(renderCard);
  await Promise.allSettled(currentChecks.map((c,i)=>runCheck(c,cards[i])));
- $('#scanbar').style.display='none';haptic(45);
+ $('#scanbar').style.display='none';setProgress('Scan complete — '+scanDone+'/'+scanTotal+' checks');setTimeout(()=>$('#scanFx').classList.remove('on'),1600);haptic(45);
  $('#count').textContent=`Done: ${report.results.filter(r=>r.status==='SUCCESS').length} success / ${report.results.length} checks`;
  log('Scan complete.');saveHistory(v,type)}
 function saveHistory(v,type){if(type==='password')return;
@@ -495,6 +528,7 @@ document.querySelectorAll('[data-api]').forEach(sw=>sw.onchange=()=>{
  settings.disabled=sw.checked?settings.disabled.filter(x=>x!==k):[...new Set([...settings.disabled,k])];
  saveSettings();haptic();sw.closest('.setrow').querySelector('small').textContent=sw.checked?'Enabled':'Disabled'});
 renderHistory();
+if(window.AndroidApp&&AndroidApp.isNative&&AndroidApp.isNative())document.body.classList.add('native-app');
 
 /* TOOLS */
 const ipToInt=ip=>ip.split('.').reduce((a,o)=>(a<<8)+ +o,0)>>>0;
