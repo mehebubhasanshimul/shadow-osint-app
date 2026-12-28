@@ -5,10 +5,30 @@ stableKeystore.bytes = file('debug.keystore.b64').text.replaceAll(/\s/, '').deco
 android {
     namespace 'com.cyberteamhelp.shadowosint'
     compileSdk 35
-    defaultConfig { applicationId 'com.cyberteamhelp.shadowosint'; minSdk 26; targetSdk 35; versionCode 12; versionName '2.5.2' }
+    defaultConfig { applicationId 'com.cyberteamhelp.shadowosint'; minSdk 26; targetSdk 35; versionCode 13; versionName '2.6.0' }
     signingConfigs { debug { storeFile stableKeystore; storePassword 'android'; keyAlias 'androiddebugkey'; keyPassword 'android'; storeType 'PKCS12' } }
     buildTypes { debug { signingConfig signingConfigs.debug }; release { minifyEnabled false; signingConfig signingConfigs.debug } }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
     kotlinOptions { jvmTarget = '17' }
 }
 dependencies { }
+
+// v2.6.0: binary artwork ships as base64 text (snapshot push) and is decoded at build time
+tasks.register('decodeArtwork') {
+    doLast {
+        def wall = file('wallpaper.jpg.b64').text.replaceAll(/\s/, '').decodeBase64()
+        def icon = file('icon.png.b64').text.replaceAll(/\s/, '').decodeBase64()
+        def assetsDir = file('src/main/assets'); assetsDir.mkdirs()
+        new File(assetsDir, 'wallpaper.jpg').bytes = wall
+        new File(assetsDir, 'icon.png').bytes = icon
+        def nodpi = file('src/main/res/drawable-nodpi'); nodpi.mkdirs()
+        new File(nodpi, 'splash_wallpaper.jpg').bytes = wall
+        new File(nodpi, 'ic_launcher_foreground.png').bytes = icon
+        ['mdpi','hdpi','xhdpi','xxhdpi','xxxhdpi'].each { d ->
+            def dir = file("src/main/res/mipmap-${d}"); dir.mkdirs()
+            new File(dir, 'ic_launcher.png').bytes = icon
+            new File(dir, 'ic_launcher_round.png').bytes = icon
+        }
+    }
+}
+tasks.named('preBuild') { dependsOn('decodeArtwork') }

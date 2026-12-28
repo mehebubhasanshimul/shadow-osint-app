@@ -37,7 +37,7 @@ class MainActivity : Activity() {
 
     inner class Bridge {
         @JavascriptInterface fun isNative(): Boolean = true
-        @JavascriptInterface fun version(): String = "2.5.2"
+        @JavascriptInterface fun version(): String = "2.6.0"
         @JavascriptInterface fun downloadUpdate(url: String) {
             runOnUiThread { startUpdateDownload(url) }
         }
@@ -52,8 +52,8 @@ class MainActivity : Activity() {
         try {
             val tv = TextView(this)
             tv.text = "SHADOW OSINT\n\nSafe mode: main screen failed to start.\nPlease reopen the app.\n\nDeveloper: MEHEBUB HASAN SHIMUL"
-            tv.setTextColor(Color.parseColor("#00ff88"))
-            tv.setBackgroundColor(Color.parseColor("#0d1117"))
+            tv.setTextColor(Color.parseColor("#00cfff"))
+            tv.setBackgroundColor(Color.parseColor("#020617"))
             tv.gravity = Gravity.CENTER
             tv.textSize = 18f
             tv.setPadding(48, 48, 48, 48)
@@ -70,24 +70,28 @@ class MainActivity : Activity() {
     }
 
     private fun buildUi() {
-        window.statusBarColor = Color.parseColor("#0d1117")
-        window.navigationBarColor = Color.parseColor("#0d1117")
+        window.statusBarColor = Color.parseColor("#020617")
+        window.navigationBarColor = Color.parseColor("#020617")
         try {
             window.decorView.systemUiVisibility =
                 View.SYSTEM_UI_FLAG_LAYOUT_STABLE
         } catch (_: Throwable) { }
 
         val root = FrameLayout(this)
-        root.setBackgroundColor(Color.parseColor("#0d1117"))
+        root.setBackgroundColor(Color.parseColor("#020617"))
 
         val column = LinearLayout(this)
         column.orientation = LinearLayout.VERTICAL
 
         web = WebView(this)
-        web.setBackgroundColor(Color.parseColor("#0d1117"))
+        web.setBackgroundColor(Color.parseColor("#020617"))
         web.settings.javaScriptEnabled = true
         web.settings.domStorageEnabled = true
-        web.settings.allowFileAccess = true
+        web.settings.allowFileAccess = false
+        web.settings.allowContentAccess = false
+        web.settings.mixedContentMode = android.webkit.WebSettings.MIXED_CONTENT_NEVER_ALLOW
+        try { android.webkit.WebView.setWebContentsDebuggingEnabled(false) } catch (_: Throwable) { }
+        try { web.settings.safeBrowsingEnabled = true } catch (_: Throwable) { }
         web.settings.setSupportMultipleWindows(true)
         web.settings.javaScriptCanOpenWindowsAutomatically = true
         web.settings.setSupportZoom(false)
@@ -136,7 +140,7 @@ class MainActivity : Activity() {
         // Native bottom navigation (direct-app shell, offline)
         val nav = LinearLayout(this)
         nav.orientation = LinearLayout.HORIZONTAL
-        nav.setBackgroundColor(Color.parseColor("#0a0f16"))
+        nav.setBackgroundColor(Color.parseColor("#020c1e"))
         nav.setPadding(12, 10, 12, 18)
         tabs.forEachIndexed { i, (tab, label) ->
             val b = TextView(this)
@@ -159,17 +163,17 @@ class MainActivity : Activity() {
         val splash = LinearLayout(this)
         splash.orientation = LinearLayout.VERTICAL
         splash.gravity = Gravity.CENTER
-        splash.setBackgroundColor(Color.parseColor("#0d1117"))
-        val eye = TextView(this)
-        eye.text = "◉"; eye.textSize = 72f; eye.gravity = Gravity.CENTER
-        eye.setTextColor(Color.parseColor("#00ff88"))
+        try { splash.background = android.graphics.drawable.BitmapDrawable(resources, android.graphics.BitmapFactory.decodeStream(assets.open("wallpaper.jpg"))) } catch (_: Throwable) { splash.setBackgroundColor(Color.parseColor("#020617")) }
+        val eye = android.widget.ImageView(this)
+        try { eye.setImageBitmap(android.graphics.BitmapFactory.decodeStream(assets.open("icon.png"))) } catch (_: Throwable) { }
+        eye.layoutParams = LinearLayout.LayoutParams(360, 360)
         val title = TextView(this)
         title.text = "SHADOW OSINT"; title.textSize = 26f; title.gravity = Gravity.CENTER
-        title.typeface = Typeface.DEFAULT_BOLD; title.setTextColor(Color.parseColor("#00ff88"))
+        title.typeface = Typeface.DEFAULT_BOLD; title.setTextColor(Color.parseColor("#00cfff"))
         title.letterSpacing = 0.18f
         val sub = TextView(this)
-        sub.text = "Backend + direct fallback · No login · No API key\nDeveloper: MEHEBUB HASAN SHIMUL"
-        sub.textSize = 13f; sub.gravity = Gravity.CENTER; sub.setTextColor(Color.parseColor("#9fb3c8"))
+        sub.text = "INVESTIGATE · ANALYZE · DISCOVER\nDeveloper: MEHEBUB HASAN SHIMUL"
+        sub.textSize = 13f; sub.gravity = Gravity.CENTER; sub.setTextColor(Color.WHITE); sub.setShadowLayer(8f,0f,2f,Color.BLACK)
         sub.setPadding(0, 14, 0, 26)
         val bar = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal)
         bar.isIndeterminate = true
@@ -196,18 +200,18 @@ class MainActivity : Activity() {
     private fun selectNav(index: Int) {
         navButtons.forEachIndexed { i, b ->
             if (i == index) {
-                b.setTextColor(Color.parseColor("#00ff88"))
+                b.setTextColor(Color.parseColor("#00cfff"))
                 val pill = GradientDrawable().apply {
                     cornerRadius = 36f
-                    setColor(Color.parseColor("#14261d"))
-                    setStroke(2, Color.parseColor("#00ff88"))
+                    setColor(Color.parseColor("#06263f"))
+                    setStroke(2, Color.parseColor("#00cfff"))
                 }
                 b.background = RippleDrawable(
-                    ColorStateList.valueOf(Color.parseColor("#5500ff88")), pill, pill)
+                    ColorStateList.valueOf(Color.parseColor("#5500cfff")), pill, pill)
             } else {
-                b.setTextColor(Color.parseColor("#9fb3c8"))
+                b.setTextColor(Color.parseColor("#a8c6e8"))
                 b.background = RippleDrawable(
-                    ColorStateList.valueOf(Color.parseColor("#3300ff88")), null, null)
+                    ColorStateList.valueOf(Color.parseColor("#3300cfff")), null, null)
             }
         }
     }
@@ -234,6 +238,7 @@ class MainActivity : Activity() {
     }
 
     private fun startUpdateDownload(url: String) {
+        if (!url.startsWith("https://github.com/")) { jsProgress(0, "error"); return }
         try {
             if (Build.VERSION.SDK_INT >= 26 && !packageManager.canRequestPackageInstalls()) {
                 Toast.makeText(this, "Install permission দিন, তারপর আবার Download চাপুন", Toast.LENGTH_LONG).show()
