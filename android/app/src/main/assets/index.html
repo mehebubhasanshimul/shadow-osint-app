@@ -170,7 +170,14 @@ pre{font-size:12.5px;max-height:340px;padding:14px;border-radius:14px}
 #toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%) translateY(20px);z-index:300;max-width:92vw;background:#161b22;border:1px solid var(--accent);color:#fff;padding:14px 20px;border-radius:16px;font-weight:700;box-shadow:0 18px 50px #000c;opacity:0;pointer-events:none;transition:.3s;text-align:center}#toast.on{opacity:1;transform:translateX(-50%)}
 
 /* ===== v2.5.0 PRO UI + native feel ===== */
-html{overflow-x:hidden}body{overflow-x:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overscroll-behavior-y:none}
+/* v2.5.1 SCROLL FIX: overflow-x:hidden on html+body and overscroll-behavior-y:none broke touch scrolling in Android WebView. Use overflow-x:clip (no scroll container) and allow pan-y. */
+html{overflow-x:clip;overflow-y:auto;height:auto}
+body{overflow-x:clip;overflow-y:auto;height:auto;min-height:100%;touch-action:pan-y;-webkit-overflow-scrolling:touch;overscroll-behavior-y:auto;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.wrap,.tabpage,.panel,.card{touch-action:pan-y}
+button,a,input,select,textarea,.chip,.histitem{touch-action:manipulation}
+.aurora,.gridbg,#matrix,#pull,#toast{pointer-events:none!important}
+body.native-app .wrap{padding-bottom:120px!important}
+@media(max-width:560px){.aurora{filter:blur(28px);animation:none}.panel,.appbar,.bottomnav{backdrop-filter:none!important}}
 input,textarea,pre,.summary{-webkit-user-select:text;user-select:text}
 ::-webkit-scrollbar{width:0;height:0;display:none}*{scrollbar-width:none}
 .aurora{position:fixed;inset:-20%;z-index:0;pointer-events:none;filter:blur(60px);opacity:.55;
@@ -227,7 +234,7 @@ button,.chip,.histitem{position:relative;overflow:hidden}
 <div id="pull">↓ Release to refresh</div>
 <header class="appbar"><div class="eye"></div>
 <div><h1>SHADOW <span>OSINT</span><small><span id="typeLine">Pro OSINT · No login · No API key</span></small></h1></div>
-<span class="ver">v2.5.0</span></header>
+<span class="ver">v2.5.1</span></header>
 
 <div class="wrap">
 <!-- SCAN -->
@@ -301,14 +308,14 @@ button,.chip,.histitem{position:relative;overflow:hidden}
 <span class="switch"><input type="checkbox" id="hapticSw" checked><i></i></span></div>
 <div class="setrow"><label><span class="statusDot" id="backendDot"></span>Cloud Engine<small id="backendStatus">Checking connection…</small></label>
 <button class="ghost" id="backendPingBtn">↻ Ping</button></div>
-<div class="setrow"><label>App update<small id="updateStatus">Current version v2.5.0 · GitHub Releases check</small></label>
+<div class="setrow"><label>App update<small id="updateStatus">Current version v2.5.1 · GitHub Releases check</small></label>
 <button class="ghost" id="checkUpdateBtn">↻ Check update</button></div>
 <div class="setrow"><label>Matrix background<small>Animated rain effect</small></label>
 <span class="switch"><input type="checkbox" id="matrixSw" checked><i></i></span></div>
 </div>
 <div class="panel"><h2>🧩 API Sources</h2><div id="apiToggles"></div></div>
 <div class="panel"><h2>ℹ About</h2>
-<div class="toolout"><b>SHADOW OSINT APP v2.5.0</b><br>Cloud engine + direct fallback · No login · No API key<br>Public-data OSINT: phone, email, username, IP, domain, URL, hash.<br>
+<div class="toolout"><b>SHADOW OSINT APP v2.5.1</b><br>Cloud engine + direct fallback · No login · No API key<br>Public-data OSINT: phone, email, username, IP, domain, URL, hash.<br>
 Developer: <b>MEHEBUB HASAN SHIMUL</b> · CYBER TEAM HELP<br><br>Phone intelligence sources: google/libphonenumber concepts & metadata structure (Apache-2.0, github.com/google/libphonenumber), embedded BD operator/MCC-MNC prefix table, embedded dial-code/timezone table. Carrier = original prefix assignment; MNP porting can change current operator. No MTProto/Truecaller login, no api_id/api_hash/session, no contact import/resolve or profile-photo download, no personal name/address data. WhatsApp/Telegram: No Public API — manual verification on your own device only.</div>
 <div class="toolbar" style="margin-top:14px"><button class="ghost" id="clearData">🗑 Clear All App Data</button></div>
 </div>
@@ -336,7 +343,7 @@ Developer: <b>MEHEBUB HASAN SHIMUL</b> · CYBER TEAM HELP<br><br>Phone intellige
 <button data-tab="settings"><span class="ic">⚙</span>Settings</button>
 </nav>
 <script>
-const APP_VERSION='2.5.0';
+const APP_VERSION='2.5.1';
 const $=s=>document.querySelector(s),grid=$('#grid'),term=$('#terminal');
 let report=null,currentChecks=[],scanDone=0,scanTotal=0;
 function setProgress(step){const pct=scanTotal?Math.round(scanDone/scanTotal*100):0;const f=$('#scanFx');if(f){f.classList.add('on');$('#scanProg').style.width=pct+'%';$('#scanPct').textContent=pct+'%';if(step)$('#scanStep').textContent=step}}
@@ -346,7 +353,6 @@ settings.haptics=settings.haptics!==false;settings.matrix=settings.matrix!==fals
 settings.disabled=settings.disabled||[];
 const BACKEND='https://shadow-osint-app-backend.onrender.com';
 function keepAlive(){try{fetch(BACKEND+'/health').catch(()=>{})}catch(e){}} setTimeout(keepAlive,1500); setInterval(keepAlive,600000);
-delete BACKEND;delete BACKENDMigrated240;
 function saveSettings(){localStorage.setItem('shadow_osint_settings',JSON.stringify(settings))}
 function haptic(ms=18){if(settings.haptics&&navigator.vibrate)navigator.vibrate(ms)}
 document.documentElement.style.setProperty('--accent',settings.accent);
@@ -361,21 +367,29 @@ if(!settings.matrix)$('#matrix').style.display='none';
 (()=>{const c=$('#matrix'),x=c.getContext('2d');let w,h,cols,drops;
 const rs=()=>{w=c.width=innerWidth;h=c.height=innerHeight;cols=Math.floor(w/18);drops=Array(cols).fill(0)};rs();addEventListener('resize',rs);
 setInterval(()=>{if(!settings.matrix)return;x.fillStyle='rgba(13,17,23,.12)';x.fillRect(0,0,w,h);x.fillStyle=settings.accent;x.font='14px monospace';
-drops.forEach((y,i)=>{x.fillText('01<>/\\#$@'[Math.floor(Math.random()*9)],i*18,y*18);drops[i]=y*18>h&&Math.random()>.976?0:y+1})},55)})();
+drops.forEach((y,i)=>{x.fillText('01<>/\\#$@'[Math.floor(Math.random()*9)],i*18,y*18);drops[i]=y*18>h&&Math.random()>.976?0:y+1})},140)})();
 /* tabs */
 function showTab(name){document.querySelectorAll('.tabpage').forEach(p=>p.classList.toggle('active',p.id==='tab-'+name));
 document.querySelectorAll('.bottomnav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===name));
-$('#fab').style.display=name==='scan'?'flex':'none';window.scrollTo({top:0,behavior:'smooth'});haptic(10)}
+$('#fab').style.display=name==='scan'?'flex':'none';window.scrollTo(0,0);haptic(10)}
 document.querySelectorAll('.bottomnav button').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
 $('#fab').onclick=()=>{showTab('scan');$('#q').focus();haptic(25)};
 /* pull to refresh */
 let touchY=null;
-addEventListener('touchstart',e=>{if(scrollY===0)touchY=e.touches[0].clientY},{passive:true});
-addEventListener('touchmove',e=>{if(touchY===null)return;const d=e.touches[0].clientY-touchY;
-$('#pull').style.opacity=d>25?'1':'0';$('#pull').style.transform=`translate(-50%,${Math.min(d-40,54)}px)`},{passive:true});
+/* v2.5.1: pull-refresh ONLY at scroll top and never from inputs/buttons/links;
+   all handlers passive so native touch scrolling is never blocked. */
+addEventListener('touchstart',e=>{touchY=null;
+ if(scrollY>0)return;
+ if(e.target.closest&&e.target.closest('input,select,textarea,button,a,.bottomnav,#fab'))return;
+ touchY=e.touches[0].clientY},{passive:true});
+addEventListener('touchmove',e=>{if(touchY===null)return;
+ if(scrollY>0){touchY=null;$('#pull').style.opacity='0';return}
+ const d=e.touches[0].clientY-touchY;
+ $('#pull').style.opacity=d>25?'1':'0';$('#pull').style.transform=`translate(-50%,${Math.min(d-40,54)}px)`},{passive:true});
 addEventListener('touchend',e=>{if(touchY===null)return;const d=e.changedTouches[0].clientY-touchY;
 $('#pull').style.opacity='0';$('#pull').style.transform='translate(-50%,-90px)';touchY=null;
-if(d>110){haptic(35);if(report&&$('#q').value.trim())scan();else location.reload()}});
+if(d>110&&scrollY===0){haptic(35);if(report&&$('#q').value.trim())scan();else location.reload()}},{passive:true});
+addEventListener('touchcancel',()=>{touchY=null;$('#pull').style.opacity='0'},{passive:true});
 
 function log(m){term.style.display='block';term.textContent+=`[${new Date().toLocaleTimeString()}] ${m}\n`;term.scrollTop=term.scrollHeight}
 function detect(v){v=v.trim();
@@ -901,7 +915,7 @@ setTimeout(pingBackend,600);
  'Digital footprint · TikTok · Google search links','50s deep scan · partial results stream in'];
  const el=$('#typeLine');if(!el)return;let li=0,ci=0,del=false;
  setInterval(()=>{const t=lines[li];ci+=del?-1:1;el.textContent=t.slice(0,ci);
-  if(!del&&ci>=t.length){del=true;ci=t.length+14}else if(del&&ci<=0){del=false;li=(li+1)%lines.length;ci=0}},55)})();
+  if(!del&&ci>=t.length){del=true;ci=t.length+14}else if(del&&ci<=0){del=false;li=(li+1)%lines.length;ci=0}},140)})();
 /* material ripple */
 document.addEventListener('pointerdown',e=>{
  const b=e.target.closest('button,.chip,.histitem,.catCard a');if(!b)return;

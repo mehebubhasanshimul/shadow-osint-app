@@ -37,7 +37,7 @@ class MainActivity : Activity() {
 
     inner class Bridge {
         @JavascriptInterface fun isNative(): Boolean = true
-        @JavascriptInterface fun version(): String = "2.5.0"
+        @JavascriptInterface fun version(): String = "2.5.1"
         @JavascriptInterface fun downloadUpdate(url: String) {
             runOnUiThread { startUpdateDownload(url) }
         }
@@ -96,9 +96,11 @@ class MainActivity : Activity() {
         web.settings.textZoom = 100
         web.settings.loadWithOverviewMode = false
         web.settings.useWideViewPort = true
-        web.isVerticalScrollBarEnabled = false
+        web.isVerticalScrollBarEnabled = true
+        web.isNestedScrollingEnabled = true
+        web.scrollBarStyle = View.SCROLLBARS_INSIDE_OVERLAY
         web.isHorizontalScrollBarEnabled = false
-        web.overScrollMode = View.OVER_SCROLL_NEVER
+        web.overScrollMode = View.OVER_SCROLL_IF_CONTENT_SCROLLS
         web.isHapticFeedbackEnabled = true
         web.addJavascriptInterface(Bridge(), "AndroidApp")
         web.webChromeClient = object : WebChromeClient() {
@@ -180,7 +182,8 @@ class MainActivity : Activity() {
         eye.animate().scaleX(1.18f).scaleY(1.18f).setDuration(520)
             .withEndAction { eye.animate().scaleX(1f).scaleY(1f).setDuration(420).start() }.start()
         Handler(Looper.getMainLooper()).postDelayed({
-            splash.animate().alpha(0f).setDuration(450).withEndAction { splash.visibility = View.GONE }.start()
+            splash.isClickable = false; splash.isFocusable = false
+            splash.animate().alpha(0f).setDuration(450).withEndAction { splash.visibility = View.GONE; root.removeView(splash) }.start()
         }, 1100)
     }
 
