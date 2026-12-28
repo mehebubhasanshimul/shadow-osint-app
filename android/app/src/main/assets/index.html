@@ -170,7 +170,7 @@ pre{font-size:12.5px;max-height:340px;padding:14px;border-radius:14px}
 #toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%) translateY(20px);z-index:300;max-width:92vw;background:#161b22;border:1px solid var(--accent);color:#fff;padding:14px 20px;border-radius:16px;font-weight:700;box-shadow:0 18px 50px #000c;opacity:0;pointer-events:none;transition:.3s;text-align:center}#toast.on{opacity:1;transform:translateX(-50%)}
 
 /* ===== v2.5.0 PRO UI + native feel ===== */
-/* v2.5.1 SCROLL FIX: overflow-x:hidden on html+body and overscroll-behavior-y:none broke touch scrolling in Android WebView. Use overflow-x:clip (no scroll container) and allow pan-y. */
+/* v2.5.2 SCROLL FIX: overflow-x:hidden on html+body and overscroll-behavior-y:none broke touch scrolling in Android WebView. Use overflow-x:clip (no scroll container) and allow pan-y. */
 html{overflow-x:clip;overflow-y:auto;height:auto}
 body{overflow-x:clip;overflow-y:auto;height:auto;min-height:100%;touch-action:pan-y;-webkit-overflow-scrolling:touch;overscroll-behavior-y:auto;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .wrap,.tabpage,.panel,.card{touch-action:pan-y}
@@ -234,7 +234,7 @@ button,.chip,.histitem{position:relative;overflow:hidden}
 <div id="pull">↓ Release to refresh</div>
 <header class="appbar"><div class="eye"></div>
 <div><h1>SHADOW <span>OSINT</span><small><span id="typeLine">Pro OSINT · No login · No API key</span></small></h1></div>
-<span class="ver">v2.5.1</span></header>
+<span class="ver">v2.5.2</span></header>
 
 <div class="wrap">
 <!-- SCAN -->
@@ -308,14 +308,14 @@ button,.chip,.histitem{position:relative;overflow:hidden}
 <span class="switch"><input type="checkbox" id="hapticSw" checked><i></i></span></div>
 <div class="setrow"><label><span class="statusDot" id="backendDot"></span>Cloud Engine<small id="backendStatus">Checking connection…</small></label>
 <button class="ghost" id="backendPingBtn">↻ Ping</button></div>
-<div class="setrow"><label>App update<small id="updateStatus">Current version v2.5.1 · GitHub Releases check</small></label>
+<div class="setrow"><label>App update<small id="updateStatus">Current version v2.5.2 · GitHub Releases check</small></label>
 <button class="ghost" id="checkUpdateBtn">↻ Check update</button></div>
 <div class="setrow"><label>Matrix background<small>Animated rain effect</small></label>
 <span class="switch"><input type="checkbox" id="matrixSw" checked><i></i></span></div>
 </div>
 <div class="panel"><h2>🧩 API Sources</h2><div id="apiToggles"></div></div>
 <div class="panel"><h2>ℹ About</h2>
-<div class="toolout"><b>SHADOW OSINT APP v2.5.1</b><br>Cloud engine + direct fallback · No login · No API key<br>Public-data OSINT: phone, email, username, IP, domain, URL, hash.<br>
+<div class="toolout"><b>SHADOW OSINT APP v2.5.2</b><br>Cloud engine + direct fallback · No login · No API key<br>Public-data OSINT: phone, email, username, IP, domain, URL, hash.<br>
 Developer: <b>MEHEBUB HASAN SHIMUL</b> · CYBER TEAM HELP<br><br>Phone intelligence sources: google/libphonenumber concepts & metadata structure (Apache-2.0, github.com/google/libphonenumber), embedded BD operator/MCC-MNC prefix table, embedded dial-code/timezone table. Carrier = original prefix assignment; MNP porting can change current operator. No MTProto/Truecaller login, no api_id/api_hash/session, no contact import/resolve or profile-photo download, no personal name/address data. WhatsApp/Telegram: No Public API — manual verification on your own device only.</div>
 <div class="toolbar" style="margin-top:14px"><button class="ghost" id="clearData">🗑 Clear All App Data</button></div>
 </div>
@@ -343,7 +343,7 @@ Developer: <b>MEHEBUB HASAN SHIMUL</b> · CYBER TEAM HELP<br><br>Phone intellige
 <button data-tab="settings"><span class="ic">⚙</span>Settings</button>
 </nav>
 <script>
-const APP_VERSION='2.5.1';
+const APP_VERSION='2.5.2';
 const $=s=>document.querySelector(s),grid=$('#grid'),term=$('#terminal');
 let report=null,currentChecks=[],scanDone=0,scanTotal=0;
 function setProgress(step){const pct=scanTotal?Math.round(scanDone/scanTotal*100):0;const f=$('#scanFx');if(f){f.classList.add('on');$('#scanProg').style.width=pct+'%';$('#scanPct').textContent=pct+'%';if(step)$('#scanStep').textContent=step}}
@@ -376,7 +376,7 @@ document.querySelectorAll('.bottomnav button').forEach(b=>b.onclick=()=>showTab(
 $('#fab').onclick=()=>{showTab('scan');$('#q').focus();haptic(25)};
 /* pull to refresh */
 let touchY=null;
-/* v2.5.1: pull-refresh ONLY at scroll top and never from inputs/buttons/links;
+/* v2.5.2: pull-refresh ONLY at scroll top and never from inputs/buttons/links;
    all handlers passive so native touch scrolling is never blocked. */
 addEventListener('touchstart',e=>{touchY=null;
  if(scrollY>0)return;
@@ -706,7 +706,7 @@ function updateHero(done){
 }
 
 let toastTm;function toast(msg){const t=$('#toast');if(!t)return;t.textContent=msg;t.classList.add('on');clearTimeout(toastTm);toastTm=setTimeout(()=>t.classList.remove('on'),4200)}
-function collectLinks(data,extra){const out=[],seen=new Set();const add=(u,label)=>{if(typeof u==='string'&&/^https?:\/\//i.test(u)&&!seen.has(u)){seen.add(u);out.push({url:u,label:label||u})}};
+function collectLinks(data,extra){const out=[],seen=new Set();const add=(u,label)=>{if(typeof u==='string'&&/^https?:\/\//i.test(u)&&!seen.has(u)&&!/api\.github\.com|dns\.google|api\.xposedornot\.com|tiktok\.com\/oembed|disify\.com\/api|cavalier\.hudsonrock\.com/i.test(u)){seen.add(u);out.push({url:u,label:label||u})}};
  add(extra);const walk=(o,d)=>{if(!o||d>4||out.length>=30)return;if(Array.isArray(o)){o.forEach(x=>walk(x,d+1));return}if(typeof o==='object'){
   if(o.profile_url||o.url){add(o.profile_url||o.url,o.label||((o.site?o.site+' · ':'')+(o.profile_id||o.username||'')+' — '+(o.profile_url||o.url)))}
   for(const[k,v]of Object.entries(o)){if(typeof v==='string'&&/(^|_)(html_url|profile_url|profileUrl|web_url|url|link|blog|homepage|website)$/i.test(k))add(v);else walk(v,d+1)}}};
@@ -787,8 +787,9 @@ async function scan(){
     clearTimeout(tm);
     if(!r.ok)throw new Error('HTTP '+r.status);
     const d=await r.json();
-    const keep=/sherlock|footprint|web search|tiktok|phone intelligence|whatsapp|telegram|caller|codeforces|stack exchange|duckduckgo/i;
-    const extra=(d.cards||[]).filter(c=>keep.test(c.source)&&!/web search/i.test(c.source));
+    const keep=/sherlock|footprint|web search|tiktok|phone intelligence|whatsapp|telegram|caller|codeforces|stack exchange|duckduckgo|dns soa/i;
+    const hasDirectSearch=currentChecks.some(c=>c.id==='websearch');
+    const extra=(d.cards||[]).filter(c=>c&&c.source&&!/holehe|account probe/i.test(c.source)&&keep.test(c.source)&&!(hasDirectSearch&&/web search/i.test(c.source)));
     scanTotal+=extra.length-1;
     for(const c of extra){
      const chk={id:'cloud-'+c.source,title:c.source,desc:'Cloud engine'+(c.ms?' · '+c.ms+'ms':''),
@@ -853,17 +854,18 @@ function isNewer(a,b){const x=verParts(a),y=verParts(b);for(let i=0;i<3;i++){if(
 async function fetchLatestRelease(){
  const urls=[];if(BACKEND)urls.push(BACKEND+'/update-check');
  
- for(const u of [...new Set(urls)]){try{const ctl=new AbortController();const tm=setTimeout(()=>ctl.abort(),45000);
+ for(const u of [...new Set(urls)]){try{const ctl=new AbortController();const tm=setTimeout(()=>ctl.abort(),7000);
   const r=await fetch(u,{signal:ctl.signal});clearTimeout(tm);if(!r.ok)continue;const d=await r.json();
   if(d&&(d.version||d.tag_name))return{latest:String(d.version||d.tag_name).replace(/^v/i,''),name:d.name,body:d.body,download:d.apk_url||d.html_url};}catch(e){}}
- const r=await fetch('https://api.github.com/repos/mehebubhasanshimul/shadow-osint-app/releases/latest',{headers:{Accept:'application/vnd.github+json'}});
+ const ctl2=new AbortController();const tm2=setTimeout(()=>ctl2.abort(),20000);
+ const r=await fetch('https://api.github.com/repos/mehebubhasanshimul/shadow-osint-app/releases/latest',{headers:{Accept:'application/vnd.github+json'},signal:ctl2.signal});clearTimeout(tm2);
  if(!r.ok)throw new Error('HTTP '+r.status);const d=await r.json();
  const asset=(d.assets||[]).find(a=>/\.apk$/i.test(a.name));
  return{latest:(d.tag_name||'').replace(/^v/i,''),name:d.name,body:d.body,download:asset?asset.browser_download_url:d.html_url}}
 async function checkUpdate(manual){
  const st=$('#updateStatus'),btn=$('#checkUpdateBtn');
  try{
-  if(st)st.textContent='Checking for update… (backend first)';if(btn)btn.disabled=true;
+  if(st)st.textContent='Checking for update…';if(btn)btn.disabled=true;
   const d=await fetchLatestRelease(),latest=d.latest;
   if(isNewer(latest,APP_VERSION)){
    if(!manual&&localStorage.getItem('shadow_osint_update_dismissed')===latest){if(st)st.textContent='Update v'+latest+' available (postponed)';return}

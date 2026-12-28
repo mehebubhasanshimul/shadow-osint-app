@@ -37,7 +37,7 @@ class MainActivity : Activity() {
 
     inner class Bridge {
         @JavascriptInterface fun isNative(): Boolean = true
-        @JavascriptInterface fun version(): String = "2.5.1"
+        @JavascriptInterface fun version(): String = "2.5.2"
         @JavascriptInterface fun downloadUpdate(url: String) {
             runOnUiThread { startUpdateDownload(url) }
         }
